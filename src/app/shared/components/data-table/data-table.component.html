@@ -1,0 +1,32 @@
+<div class="card shadow-sm border-0">
+
+    @if(loading){
+
+    <div class="table-loader">
+
+        <app-loader></app-loader>
+
+    </div>
+
+    }
+    @else{
+
+    @if(hasData){
+
+    <div class="table-responsive">
+
+        <ng-content></ng-content>
+
+    </div>
+
+    }
+    @else{
+
+    <app-empty-state [title]="emptyTitle" [message]="emptyMessage">
+    </app-empty-state>
+
+    }
+
+    }
+
+</div>

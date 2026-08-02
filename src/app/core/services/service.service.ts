@@ -1,0 +1,76 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { environment } from '../../../environments/environment';
+import { ApiEndpoints } from '../constants/api-endpoints';
+import { ApiResponse, PagedResult } from '../models/api-response.model';
+import { ServiceDto, ServiceListDto, ServiceListQuery } from '../models/service.model';
+
+@Injectable({
+    providedIn: 'root'
+})
+export class ServiceService {
+
+    constructor(
+        private readonly http: HttpClient
+    ) { }
+
+    getAdminServices(query: ServiceListQuery): Observable<ApiResponse<PagedResult<ServiceListDto>>> {
+        let params = new HttpParams()
+            .set('PageNumber', query.pageNumber)
+            .set('PageSize', query.pageSize)
+            .set('IsDescending', Boolean(query.isDescending));
+
+        if (query.search?.trim()) {
+            params = params.set('Search', query.search.trim());
+        }
+
+        if (query.sortBy) {
+            params = params.set('SortBy', query.sortBy);
+        }
+
+        if (query.isActive !== null && query.isActive !== undefined) {
+            params = params.set('IsActive', query.isActive);
+        }
+
+        return this.http.get<ApiResponse<PagedResult<ServiceListDto>>>(
+            `${environment.apiUrl}${ApiEndpoints.SERVICES.ADMIN_LIST}`,
+            { params }
+        );
+    }
+
+    createService(model: ServiceDto): Observable<ApiResponse<string>> {
+        return this.http.post<ApiResponse<string>>(
+            `${environment.apiUrl}${ApiEndpoints.SERVICES.CREATE}`,
+            model
+        );
+    }
+
+    updateService(model: ServiceDto): Observable<ApiResponse<string>> {
+        return this.http.put<ApiResponse<string>>(
+            `${environment.apiUrl}${ApiEndpoints.SERVICES.UPDATE(model.serviceId)}`,
+            model
+        );
+    }
+
+    deleteService(id: number): Observable<ApiResponse<string>> {
+        return this.http.delete<ApiResponse<string>>(
+            `${environment.apiUrl}${ApiEndpoints.SERVICES.DELETE(id)}`
+        );
+    }
+
+    activateService(id: number): Observable<ApiResponse<string>> {
+        return this.http.put<ApiResponse<string>>(
+            `${environment.apiUrl}${ApiEndpoints.SERVICES.ACTIVATE(id)}`,
+            {}
+        );
+    }
+
+    deactivateService(id: number): Observable<ApiResponse<string>> {
+        return this.http.put<ApiResponse<string>>(
+            `${environment.apiUrl}${ApiEndpoints.SERVICES.DEACTIVATE(id)}`,
+            {}
+        );
+    }
+}

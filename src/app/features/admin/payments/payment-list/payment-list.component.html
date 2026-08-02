@@ -1,0 +1,132 @@
+<section class="payments-page">
+
+    <div class="module-panel">
+
+        <div class="panel-title">
+            Payment List
+        </div>
+
+        <div class="list-toolbar">
+
+            <div class="toolbar-right">
+                <select class="form-select status-filter" [value]="status() ?? ''" (change)="onStatusChange($event)">
+                    <option value="">All Status</option>
+                    @for(option of statusOptions; track option){
+                    <option [value]="option">{{ option }}</option>
+                    }
+                </select>
+
+                <div class="search-box">
+                    <input
+                        class="form-control"
+                        placeholder="Search..."
+                        [value]="search()"
+                        (input)="onSearchInput($event)"
+                        (keydown)="onSearchKeydown($event)" />
+
+                    <button type="button" class="btn btn-outline-secondary" (click)="onSearch()">
+                        <i class="bi bi-search"></i>
+                    </button>
+
+                    @if(search()){
+                    <button type="button" class="btn btn-outline-secondary" (click)="clearSearch()">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                    }
+                </div>
+            </div>
+
+        </div>
+
+        <app-data-table
+            [loading]="loading()"
+            [hasData]="payments().length > 0"
+            emptyTitle="No records found"
+            emptyMessage="">
+
+            <table class="table align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Payment Number</th>
+                        <th>Booking Number</th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('customerName')">
+                                Customer
+                                <i [class]="sortIcon('customerName')"></i>
+                            </button>
+                        </th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('providerName')">
+                                Provider
+                                <i [class]="sortIcon('providerName')"></i>
+                            </button>
+                        </th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('amount')">
+                                Amount
+                                <i [class]="sortIcon('amount')"></i>
+                            </button>
+                        </th>
+                        <th>Payment Method</th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('paymentStatus')">
+                                Payment Status
+                                <i [class]="sortIcon('paymentStatus')"></i>
+                            </button>
+                        </th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('paymentDate')">
+                                Payment Date
+                                <i [class]="sortIcon('paymentDate')"></i>
+                            </button>
+                        </th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for(payment of payments(); track payment.paymentId; let index = $index){
+                    <tr>
+                        <td>{{ rowNumber(index) }}</td>
+                        <td>#{{ payment.paymentId }}</td>
+                        <td>#{{ payment.bookingId }}</td>
+                        <td>{{ payment.customerName || '-' }}</td>
+                        <td>{{ payment.providerName || '-' }}</td>
+                        <td>{{ payment.amount | currency:'INR':'symbol':'1.0-0' }}</td>
+                        <td>{{ payment.paymentMethod || '-' }}</td>
+                        <td>
+                            <span class="badge" [ngClass]="statusBadgeClass(payment.paymentStatus)">
+                                {{ payment.paymentStatus }}
+                            </span>
+                        </td>
+                        <td>{{ payment.paymentDate | date:'dd-MMM-yyyy' }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button" class="btn btn-sm btn-outline-primary" (click)="viewPayment(payment)" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </app-data-table>
+
+        <div class="pagination-row">
+            <app-pagination
+                [currentPage]="currentPage()"
+                [pageSize]="pageSize()"
+                [totalRecords]="totalRecords()"
+                (pageChange)="onPageChange($event)"
+                (pageSizeChange)="onPageSizeChange($event)">
+            </app-pagination>
+        </div>
+
+    </div>
+
+</section>

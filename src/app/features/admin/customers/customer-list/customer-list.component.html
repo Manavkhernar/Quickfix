@@ -1,0 +1,143 @@
+<section class="customers-page">
+
+    <div class="module-panel">
+
+        <div class="panel-title">
+            Customer List
+        </div>
+
+        <div class="list-toolbar">
+
+            <div class="toolbar-right">
+                <select class="form-select status-filter" [value]="isActive()" (change)="onStatusChange($event)">
+                    <option value="">All Status</option>
+                    <option value="true">Active</option>
+                    <option value="false">Inactive</option>
+                </select>
+
+                <div class="search-box">
+                    <input
+                        class="form-control"
+                        placeholder="Search..."
+                        [value]="search()"
+                        (input)="onSearchInput($event)"
+                        (keydown)="onSearchKeydown($event)" />
+
+                    <button type="button" class="btn btn-outline-secondary" (click)="onSearch()">
+                        <i class="bi bi-search"></i>
+                    </button>
+
+                    @if(search()){
+                    <button type="button" class="btn btn-outline-secondary" (click)="clearSearch()">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                    }
+                </div>
+            </div>
+
+        </div>
+
+        <app-data-table
+            [loading]="loading()"
+            [hasData]="customers().length > 0"
+            emptyTitle="No records found"
+            emptyMessage="">
+
+            <table class="table align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Profile Image</th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('fullName')">
+                                Customer Name
+                                <i [class]="sortIcon('fullName')"></i>
+                            </button>
+                        </th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('email')">
+                                Email
+                                <i [class]="sortIcon('email')"></i>
+                            </button>
+                        </th>
+                        <th>Phone</th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('createdDate')">
+                                Registration Date
+                                <i [class]="sortIcon('createdDate')"></i>
+                            </button>
+                        </th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for(customer of customers(); track customer.userId; let index = $index){
+                    <tr>
+                        <td>{{ rowNumber(index) }}</td>
+                        <td>
+                            <div class="customer-photo">
+                                @if(customer.profileImage){
+                                <img [src]="customer.profileImage" [alt]="customer.fullName" />
+                                } @else {
+                                <span>{{ getInitials(customer.fullName) }}</span>
+                                }
+                            </div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">{{ customer.fullName }}</div>
+                        </td>
+                        <td>{{ customer.email }}</td>
+                        <td>{{ customer.phone }}</td>
+                        <td>
+                            @if(customer.createdDate){
+                            {{ customer.createdDate | date:'dd-MMM-yyyy' }}
+                            } @else {
+                            -
+                            }
+                        </td>
+                        <td>
+                            <span class="badge" [ngClass]="customer.isActive ? 'bg-success' : 'bg-secondary'">
+                                {{ customer.isActive ? 'Active' : 'Inactive' }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button" class="btn btn-sm btn-outline-primary" (click)="viewCustomer(customer)" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+
+                                @if(customer.isActive){
+                                <button type="button" class="btn btn-sm btn-outline-warning" (click)="deactivateCustomer(customer)" title="Deactivate">
+                                    <i class="bi bi-pause-circle"></i>
+                                </button>
+                                } @else {
+                                <button type="button" class="btn btn-sm btn-outline-success" (click)="activateCustomer(customer)" title="Activate">
+                                    <i class="bi bi-play-circle"></i>
+                                </button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </app-data-table>
+
+        <div class="pagination-row">
+            <app-pagination
+                [currentPage]="currentPage()"
+                [pageSize]="pageSize()"
+                [totalRecords]="totalRecords()"
+                (pageChange)="onPageChange($event)"
+                (pageSizeChange)="onPageSizeChange($event)">
+            </app-pagination>
+        </div>
+
+    </div>
+
+</section>

@@ -1,0 +1,232 @@
+.services-page {
+
+    min-height: calc(100vh - 118px);
+
+}
+
+.module-panel {
+
+    background: #ffffff;
+
+    border: 1px solid #e1e5eb;
+
+    border-radius: 8px;
+
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .08);
+
+    overflow: hidden;
+
+}
+
+.panel-title {
+
+    min-height: 44px;
+
+    background: #0d6efd;
+
+    color: #ffffff;
+
+    font-size: .95rem;
+
+    font-weight: 700;
+
+    padding: 8px 20px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+}
+
+.panel-title.centered {
+
+    justify-content: center;
+
+}
+
+.add-button {
+
+    border-color: rgba(255, 255, 255, .85);
+
+    font-weight: 600;
+
+}
+
+.list-toolbar {
+
+    padding: 14px 18px 8px;
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    align-items: center;
+
+    gap: 12px;
+
+}
+
+.toolbar-right {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    align-items: center;
+
+    gap: 10px;
+
+    width: 100%;
+
+}
+
+.status-filter {
+
+    max-width: 170px;
+
+}
+
+.search-box {
+
+    display: flex;
+
+    width: min(100%, 390px);
+
+}
+
+.search-box .form-control {
+
+    border-top-right-radius: 0;
+
+    border-bottom-right-radius: 0;
+
+}
+
+.search-box .btn {
+
+    border-radius: 0;
+
+}
+
+.search-box .btn:last-child {
+
+    border-top-right-radius: 4px;
+
+    border-bottom-right-radius: 4px;
+
+}
+
+.sort-button {
+
+    border: 0;
+
+    background: transparent;
+
+    color: #0f172a;
+
+    font-weight: 700;
+
+    padding: 0;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+}
+
+.action-buttons {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    gap: 8px;
+
+}
+
+.pagination-row {
+
+    padding: 8px 18px 14px;
+
+}
+
+.service-form {
+
+    padding: 18px 16px 14px;
+
+}
+
+.form-label {
+
+    color: #0f172a;
+
+    font-size: .88rem;
+
+    font-weight: 600;
+
+    margin-bottom: 8px;
+
+}
+
+.form-label span {
+
+    color: #0d6efd;
+
+}
+
+.form-control,
+.form-select {
+
+    min-height: 32px;
+
+    border-color: #d6dce5;
+
+    border-radius: 4px;
+
+    font-size: .9rem;
+
+}
+
+.form-actions {
+
+    margin-top: 20px;
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    gap: 8px;
+
+}
+
+.form-actions .btn {
+
+    min-width: 82px;
+
+}
+
+@media (max-width: 767.98px) {
+
+    .panel-title,
+    .toolbar-right {
+
+        align-items: stretch;
+
+        flex-direction: column;
+
+    }
+
+    .status-filter,
+    .search-box {
+
+        max-width: none;
+
+        width: 100%;
+
+    }
+
+}

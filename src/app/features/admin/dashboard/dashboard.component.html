@@ -1,0 +1,53 @@
+<section class="dashboard-page">
+
+    <div class="dashboard-header mb-4">
+
+        <div>
+
+            <h1>
+                Dashboard
+            </h1>
+
+            <p class="text-muted mb-0">
+                QuickFix business summary
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="row g-4">
+
+        @for (card of cards(); track card.title) {
+
+        <div class="col-xl-3 col-md-6 col-12">
+
+            <div class="summary-card" [ngClass]="card.colorClass">
+
+                <div class="summary-icon">
+
+                    <i [class]="card.icon"></i>
+
+                </div>
+
+                <div class="summary-content">
+
+                    <div class="summary-value">
+                        {{ card.value }}
+                    </div>
+
+                    <div class="summary-title">
+                        {{ card.title }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        }
+
+    </div>
+
+</section>

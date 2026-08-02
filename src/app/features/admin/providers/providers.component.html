@@ -1,0 +1,41 @@
+<section class="providers-page">
+
+    <div class="module-panel">
+
+        <div class="panel-title">
+            Providers
+        </div>
+
+        <ul class="nav nav-tabs provider-tabs">
+            <li class="nav-item">
+                <button
+                    type="button"
+                    class="nav-link"
+                    [class.active]="activeTab() === 'pending'"
+                    (click)="selectTab('pending')">
+                    Pending Providers
+                </button>
+            </li>
+
+            <li class="nav-item">
+                <button
+                    type="button"
+                    class="nav-link"
+                    [class.active]="activeTab() === 'verified'"
+                    (click)="selectTab('verified')">
+                    Verified Providers
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            @if(activeTab() === 'pending'){
+            <app-pending-providers></app-pending-providers>
+            } @else {
+            <app-verified-providers></app-verified-providers>
+            }
+        </div>
+
+    </div>
+
+</section>

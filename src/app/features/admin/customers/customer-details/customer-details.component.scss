@@ -1,0 +1,119 @@
+.customer-details-page {
+    min-height: calc(100vh - 118px);
+}
+
+.module-panel {
+    background: #ffffff;
+    border: 1px solid #e1e5eb;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .08);
+    overflow: hidden;
+}
+
+.panel-title {
+    align-items: center;
+    background: #0d6efd;
+    color: #ffffff;
+    display: flex;
+    font-size: .95rem;
+    font-weight: 600;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 8px 20px;
+}
+
+.details-placeholder {
+    color: #6b7280;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    min-height: 220px;
+}
+
+.details-body {
+    padding: 20px;
+}
+
+.profile-summary {
+    align-items: center;
+    border-bottom: 1px solid #e1e5eb;
+    display: flex;
+    gap: 16px;
+    padding-bottom: 18px;
+}
+
+.profile-image {
+    align-items: center;
+    background: #e8f1ff;
+    border-radius: 50%;
+    color: #0d6efd;
+    display: flex;
+    font-size: 1.35rem;
+    font-weight: 800;
+    height: 74px;
+    justify-content: center;
+    overflow: hidden;
+    width: 74px;
+}
+
+.profile-image img {
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+}
+
+.profile-summary h2 {
+    color: #0f172a;
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin: 0 0 8px;
+}
+
+.details-grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 18px;
+}
+
+.detail-item {
+    border: 1px solid #e1e5eb;
+    border-radius: 8px;
+    padding: 12px 14px;
+}
+
+.detail-item label {
+    color: #64748b;
+    display: block;
+    font-size: .82rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.detail-item span {
+    color: #0f172a;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.details-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
+@media (max-width: 767.98px) {
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-summary {
+        align-items: flex-start;
+    }
+
+    .details-actions {
+        flex-direction: column;
+    }
+}

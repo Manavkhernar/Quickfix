@@ -1,0 +1,23 @@
+<div class="rating">
+
+    @for(star of stars; track $index){
+
+        <span class="star">
+
+            {{ star ? '⭐' : '☆' }}
+
+        </span>
+
+    }
+
+    @if(showValue){
+
+        <span class="rating-value">
+
+            {{ rating | number:'1.1-1' }}
+
+        </span>
+
+    }
+
+</div>

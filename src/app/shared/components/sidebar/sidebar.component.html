@@ -1,0 +1,40 @@
+<div class="sidebar" [class.collapsed]="sidebarCollapsed()">
+
+    <!-- Logo -->
+    <div class="sidebar-header">
+
+        @if (sidebarCollapsed()) {
+
+        <img [src]="assets.ICON_LOGO" class="sidebar-logo-small">
+
+        } @else {
+
+        <img [src]="assets.SIDEBAR_LOGO" class="sidebar-logo">
+
+        }
+
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+
+        @for (menu of menus; track menu.id) {
+
+        <a class="sidebar-link" [routerLink]="menu.route" routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }">
+
+            <i [class]="menu.icon"></i>
+
+            @if (!sidebarCollapsed()) {
+
+            <span>{{ menu.title }}</span>
+
+            }
+
+        </a>
+
+        }
+
+    </nav>
+
+</div>

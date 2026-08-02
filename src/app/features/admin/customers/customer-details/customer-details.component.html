@@ -1,0 +1,98 @@
+<section class="customer-details-page">
+
+    <div class="module-panel">
+
+        <div class="panel-title">
+            <span>Customer Details</span>
+
+            <button type="button" class="btn btn-outline-light btn-sm" (click)="backToCustomers()">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back
+            </button>
+        </div>
+
+        @if(loading()){
+        <div class="details-placeholder">
+            Loading customer details...
+        </div>
+        } @else {
+
+        @if(customer(); as item){
+        <div class="details-body">
+
+            <div class="profile-summary">
+                <div class="profile-image">
+                    @if(item.profileImage){
+                    <img [src]="item.profileImage" [alt]="item.fullName" />
+                    } @else {
+                    <span>{{ getInitials(item.fullName) }}</span>
+                    }
+                </div>
+
+                <div>
+                    <h2>{{ item.fullName }}</h2>
+                    <span class="badge" [ngClass]="item.isActive ? 'bg-success' : 'bg-secondary'">
+                        {{ item.isActive ? 'Active' : 'Inactive' }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-item">
+                    <label>Email</label>
+                    <span>{{ item.email || '-' }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <label>Phone</label>
+                    <span>{{ item.phone || '-' }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <label>Address</label>
+                    <span>{{ item.address || '-' }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <label>Registration Date</label>
+                    <span>
+                        @if(item.createdDate){
+                        {{ item.createdDate | date:'dd-MMM-yyyy' }}
+                        } @else {
+                        -
+                        }
+                    </span>
+                </div>
+
+                <div class="detail-item">
+                    <label>Status</label>
+                    <span>{{ item.isActive ? 'Active' : 'Inactive' }}</span>
+                </div>
+            </div>
+
+            <div class="details-actions">
+                @if(item.isActive){
+                <button type="button" class="btn btn-warning" [disabled]="actionLoading()" (click)="deactivateCustomer()">
+                    <i class="bi bi-pause-circle me-1"></i>
+                    Deactivate
+                </button>
+                } @else {
+                <button type="button" class="btn btn-success" [disabled]="actionLoading()" (click)="activateCustomer()">
+                    <i class="bi bi-play-circle me-1"></i>
+                    Activate
+                </button>
+                }
+            </div>
+
+        </div>
+        } @else {
+        <div class="details-placeholder">
+            No customer details found.
+        </div>
+        }
+
+        }
+
+    </div>
+
+</section>

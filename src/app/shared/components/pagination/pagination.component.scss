@@ -1,0 +1,81 @@
+.pagination-container {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 12px 18px;
+
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+
+    background: #ffffff;
+
+    flex-wrap: wrap;
+
+}
+
+.page-size {
+
+    min-width: 140px;
+
+}
+
+.record-info {
+
+    flex: 1;
+
+    text-align: center;
+
+    font-size: 14px;
+
+    color: #6c757d;
+
+}
+
+.pagination {
+
+    margin: 0;
+
+}
+
+.page-link {
+
+    cursor: pointer;
+
+}
+
+.page-item.disabled .page-link {
+
+    cursor: not-allowed;
+
+}
+
+.page-item.active .page-link {
+
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+
+    color: white;
+
+}
+
+@media (max-width:768px) {
+
+    .pagination-container {
+
+        flex-direction: column;
+
+        align-items: center;
+
+    }
+
+    .record-info {
+
+        order: 2;
+
+    }
+
+}

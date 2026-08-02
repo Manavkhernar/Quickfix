@@ -1,0 +1,190 @@
+<section class="services-page">
+
+    @if(showForm()){
+
+    <div class="module-panel">
+
+        <div class="panel-title centered">
+            {{ formTitle }}
+        </div>
+
+        <form class="service-form" [formGroup]="serviceForm" (ngSubmit)="saveService()">
+
+            <div class="row g-3">
+
+                <div class="col-xl-3 col-md-6">
+                    <label class="form-label">Service Name <span>*</span></label>
+                    <input class="form-control" placeholder="Enter service name" formControlName="serviceName" />
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <label class="form-label">Category <span>*</span></label>
+                    <input class="form-control" placeholder="Enter category" formControlName="category" />
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <label class="form-label">Base Price <span>*</span></label>
+                    <input type="number" min="0" class="form-control" placeholder="Enter base price" formControlName="basePrice" />
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <label class="form-label">Status <span>*</span></label>
+                    <select class="form-select" formControlName="isActive">
+                        <option [ngValue]="true">Active</option>
+                        <option [ngValue]="false">Inactive</option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" rows="4" placeholder="Enter service description" formControlName="description"></textarea>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-warning" (click)="cancelForm()">
+                    Cancel
+                </button>
+
+                <button type="submit" class="btn btn-danger" [disabled]="saving()">
+                    {{ editingServiceId() ? 'Update' : 'Save' }}
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    } @else {
+
+    <div class="module-panel">
+
+        <div class="panel-title">
+            <span>Service List</span>
+
+            <button type="button" class="btn btn-outline-light btn-sm add-button" (click)="openCreateForm()">
+                <i class="bi bi-plus-lg me-1"></i>
+                Add Service
+            </button>
+        </div>
+
+        <div class="list-toolbar">
+
+            <div class="toolbar-right">
+                <select class="form-select status-filter" [value]="isActiveFilter()" (change)="onFilterChange($event)">
+                    <option value="">All Status</option>
+                    <option value="true">Active</option>
+                    <option value="false">Inactive</option>
+                </select>
+
+                <div class="search-box">
+                    <input
+                        class="form-control"
+                        placeholder="Search..."
+                        [value]="searchText()"
+                        (input)="onSearchInput($event)"
+                        (keydown)="onSearchKeydown($event)" />
+
+                    <button type="button" class="btn btn-outline-secondary" (click)="onSearch()">
+                        <i class="bi bi-search"></i>
+                    </button>
+
+                    @if(searchText()){
+                    <button type="button" class="btn btn-outline-secondary" (click)="clearSearch()">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                    }
+                </div>
+            </div>
+
+        </div>
+
+        <app-data-table
+            [loading]="loading()"
+            [hasData]="services().length > 0"
+            emptyTitle="No records found"
+            emptyMessage="">
+
+            <table class="table align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('serviceName')">
+                                Service
+                                <i [class]="sortIcon('serviceName')"></i>
+                            </button>
+                        </th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('category')">
+                                Category
+                                <i [class]="sortIcon('category')"></i>
+                            </button>
+                        </th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('basePrice')">
+                                Base Price
+                                <i [class]="sortIcon('basePrice')"></i>
+                            </button>
+                        </th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('isActive')">
+                                Status
+                                <i [class]="sortIcon('isActive')"></i>
+                            </button>
+                        </th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for(service of services(); track service.serviceId){
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ service.serviceName }}</div>
+                            <div class="text-muted small">{{ service.description || 'No description' }}</div>
+                        </td>
+                        <td>{{ service.category }}</td>
+                        <td>{{ service.basePrice | currency:'INR':'symbol':'1.0-0' }}</td>
+                        <td>
+                            <span class="badge" [ngClass]="service.isActive ? 'bg-success' : 'bg-secondary'">
+                                {{ service.isActive ? 'Active' : 'Inactive' }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button" class="btn btn-sm btn-outline-primary" (click)="editService(service)">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-warning" (click)="toggleStatus(service)">
+                                    <i [class]="service.isActive ? 'bi bi-pause-circle' : 'bi bi-play-circle'"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteService(service)">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </app-data-table>
+
+        <div class="pagination-row">
+            <app-pagination
+                [currentPage]="currentPage()"
+                [pageSize]="pageSize()"
+                [totalRecords]="totalRecords()"
+                (pageChange)="onPageChange($event)"
+                (pageSizeChange)="onPageSizeChange($event)">
+            </app-pagination>
+        </div>
+
+    </div>
+
+    }
+
+</section>

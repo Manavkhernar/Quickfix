@@ -1,0 +1,90 @@
+<section class="booking-details-page">
+
+    <div class="module-panel">
+
+        <div class="panel-title">
+            <span>Booking Details</span>
+
+            <button type="button" class="btn btn-outline-light btn-sm" (click)="backToBookings()">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back
+            </button>
+        </div>
+
+        @if(loading()){
+        <div class="details-placeholder">
+            Loading booking details...
+        </div>
+        } @else {
+
+        @if(booking(); as item){
+        <div class="details-body">
+
+            <div class="booking-summary">
+                <div>
+                    <h2>Booking #{{ item.bookingId }}</h2>
+                    <span class="badge" [ngClass]="statusBadgeClass(item.status)">
+                        {{ item.status }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-item">
+                    <label>BookingId</label>
+                    <span>#{{ item.bookingId }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <label>CustomerName</label>
+                    <span>{{ item.customerName || '-' }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <label>ProviderName</label>
+                    <span>{{ item.providerName || '-' }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <label>ServiceName</label>
+                    <span>{{ item.serviceName || '-' }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <label>BookingDate</label>
+                    <span>{{ item.bookingDate | date:'dd-MMM-yyyy' }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <label>Amount</label>
+                    <span>{{ item.amount | currency:'INR':'symbol':'1.0-0' }}</span>
+                </div>
+
+                <div class="detail-item">
+                    <label>Status</label>
+                    <span>{{ item.status || '-' }}</span>
+                </div>
+
+                <div class="detail-item address-item">
+                    <label>Address</label>
+                    <span>{{ item.address || '-' }}</span>
+                </div>
+
+                <div class="detail-item notes-item">
+                    <label>Notes</label>
+                    <span>{{ item.notes || '-' }}</span>
+                </div>
+            </div>
+
+        </div>
+        } @else {
+        <div class="details-placeholder">
+            No booking details found.
+        </div>
+        }
+
+        }
+
+    </div>
+
+</section>

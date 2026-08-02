@@ -1,0 +1,131 @@
+<div class="list-toolbar">
+    <div class="search-box">
+        <input
+            class="form-control"
+            placeholder="Search..."
+            [value]="search()"
+            (input)="onSearchInput($event)"
+            (keydown)="onSearchKeydown($event)" />
+
+        <button type="button" class="btn btn-outline-secondary" (click)="onSearch()">
+            <i class="bi bi-search"></i>
+        </button>
+
+        @if(search()){
+        <button type="button" class="btn btn-outline-secondary" (click)="clearSearch()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+        }
+    </div>
+</div>
+
+<app-data-table
+    [loading]="loading()"
+    [hasData]="providers().length > 0"
+    emptyTitle="No pending providers found"
+    emptyMessage="">
+
+    <table class="table align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Photo</th>
+                <th>
+                    <button type="button" class="sort-button" (click)="changeSort('fullName')">
+                        Name
+                        <i [class]="sortIcon('fullName')"></i>
+                    </button>
+                </th>
+                <th>
+                    <button type="button" class="sort-button" (click)="changeSort('email')">
+                        Email
+                        <i [class]="sortIcon('email')"></i>
+                    </button>
+                </th>
+                <th>
+                    <button type="button" class="sort-button" (click)="changeSort('phone')">
+                        Phone
+                        <i [class]="sortIcon('phone')"></i>
+                    </button>
+                </th>
+                <th>
+                    <button type="button" class="sort-button" (click)="changeSort('serviceType')">
+                        Service
+                        <i [class]="sortIcon('serviceType')"></i>
+                    </button>
+                </th>
+                @if(hasExperience()){
+                <th>Experience</th>
+                }
+                <th>
+                    <button type="button" class="sort-button" (click)="changeSort('amount')">
+                        Amount
+                        <i [class]="sortIcon('amount')"></i>
+                    </button>
+                </th>
+                @if(hasRegisteredDate()){
+                <th>Registered Date</th>
+                }
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @for(provider of providers(); track provider.userId){
+            <tr>
+                <td>
+                    <div class="provider-photo">
+                        @if(provider.profileImage){
+                        <img [src]="provider.profileImage" [alt]="provider.fullName" />
+                        } @else {
+                        <span>{{ getInitials(provider.fullName) }}</span>
+                        }
+                    </div>
+                </td>
+                <td>
+                    <div class="fw-semibold">{{ provider.fullName }}</div>
+                </td>
+                <td>{{ provider.email }}</td>
+                <td>{{ provider.phone }}</td>
+                <td>{{ serviceName(provider) }}</td>
+                @if(hasExperience()){
+                <td>{{ provider.experience ?? '-' }}</td>
+                }
+                <td>{{ provider.amount | currency:'INR':'symbol':'1.0-0' }}</td>
+                @if(hasRegisteredDate()){
+                <td>
+                    @if(provider.createdDate){
+                    {{ provider.createdDate | date:'dd-MMM-yyyy' }}
+                    } @else {
+                    -
+                    }
+                </td>
+                }
+                <td>
+                    <div class="action-buttons">
+                        <button type="button" class="btn btn-sm btn-outline-primary" (click)="viewProvider(provider)" title="View">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-success" (click)="approveProvider(provider)" title="Approve">
+                            <i class="bi bi-check-lg"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" (click)="rejectProvider(provider)" title="Reject">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
+
+</app-data-table>
+
+<div class="pagination-row">
+    <app-pagination
+        [currentPage]="currentPage()"
+        [pageSize]="pageSize()"
+        [totalRecords]="totalRecords()"
+        (pageChange)="onPageChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)">
+    </app-pagination>
+</div>

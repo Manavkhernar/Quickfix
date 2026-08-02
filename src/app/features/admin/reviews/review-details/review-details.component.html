@@ -1,0 +1,104 @@
+<section class="review-details-page">
+
+    <div class="module-panel">
+
+        <div class="panel-title">
+            <span>Review Details</span>
+
+            <button type="button" class="btn btn-outline-light btn-sm" (click)="backToReviews()">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back
+            </button>
+        </div>
+
+        @if(loading()){
+        <div class="details-placeholder">
+            Loading review details...
+        </div>
+        } @else {
+
+        @if(review(); as item){
+        <div class="details-body">
+
+            <div class="review-summary">
+                <div>
+                    <h2>Review #{{ item.reviewId }}</h2>
+                    <span class="rating-badge">
+                        {{ ratingText(item.rating) }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="section-block">
+                <h3>Review Information</h3>
+
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <label>ReviewId</label>
+                        <span>#{{ item.reviewId }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Rating</label>
+                        <span class="rating-badge">
+                            {{ ratingText(item.rating) }}
+                        </span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>ReviewDate</label>
+                        <span>{{ item.reviewDate | date:'dd-MMM-yyyy' }}</span>
+                    </div>
+
+                    <div class="detail-item comment-item">
+                        <label>Comment</label>
+                        <span>{{ item.comment || '-' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-block">
+                <h3>Customer Information</h3>
+
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <label>CustomerName</label>
+                        <span>{{ item.customerName || '-' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-block">
+                <h3>Provider Information</h3>
+
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <label>ProviderName</label>
+                        <span>{{ item.providerName || '-' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-block">
+                <h3>Service Information</h3>
+
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <label>ServiceName</label>
+                        <span>{{ item.serviceName || '-' }}</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        } @else {
+        <div class="details-placeholder">
+            No review details found.
+        </div>
+        }
+
+        }
+
+    </div>
+
+</section>

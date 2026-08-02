@@ -1,0 +1,91 @@
+@if(totalRecords > 0){
+
+<div class="pagination-container">
+
+    <!-- Left -->
+
+    <div class="page-size">
+
+        <select class="form-select form-select-sm" [value]="pageSize" (change)="onPageSizeChange($event)">
+
+            @for(size of pageSizeOptions; track size){
+
+            <option [value]="size">
+
+                {{ size }} per page
+
+            </option>
+
+            }
+
+        </select>
+
+    </div>
+
+    <!-- Center -->
+
+    <div class="record-info">
+
+        Showing
+
+        <strong>{{ startRecord }}</strong>
+
+        to
+
+        <strong>{{ endRecord }}</strong>
+
+        of
+
+        <strong>{{ totalRecords }}</strong>
+
+        records
+
+    </div>
+
+    <!-- Right -->
+
+    <nav>
+
+        <ul class="pagination pagination-sm mb-0">
+
+            <li class="page-item" [class.disabled]="currentPage === 1">
+
+                <button class="page-link" (click)="changePage(currentPage - 1)">
+
+                    Previous
+
+                </button>
+
+            </li>
+
+            @for(page of pages; track page){
+
+            <li class="page-item" [class.active]="page === currentPage">
+
+                <button class="page-link" (click)="changePage(page)">
+
+                    {{ page }}
+
+                </button>
+
+            </li>
+
+            }
+
+            <li class="page-item" [class.disabled]="currentPage === totalPages">
+
+                <button class="page-link" (click)="changePage(currentPage + 1)">
+
+                    Next
+
+                </button>
+
+            </li>
+
+        </ul>
+
+    </nav>
+
+</div>
+
+}
