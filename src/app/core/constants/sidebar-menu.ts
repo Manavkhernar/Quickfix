@@ -78,8 +78,77 @@ export const SIDEBAR_MENUS: SidebarMenu[] = [
         icon: 'bi bi-person-circle',
         route: '/profile',
         roles: [
-            AppConstants.ROLES.SERVICE_PROVIDER,
             AppConstants.ROLES.CUSTOMER
+        ]
+    },
+
+    {
+        id: 'provider-dashboard',
+        title: 'Dashboard',
+        icon: 'bi bi-speedometer2',
+        route: '/provider/dashboard',
+        roles: [
+            AppConstants.ROLES.SERVICE_PROVIDER
+        ]
+    },
+
+    {
+        id: 'provider-booking-requests',
+        title: 'Booking Requests',
+        icon: 'bi bi-calendar-plus',
+        route: '/provider/booking-requests',
+        roles: [
+            AppConstants.ROLES.SERVICE_PROVIDER
+        ]
+    },
+
+    {
+        id: 'provider-my-bookings',
+        title: 'My Bookings',
+        icon: 'bi bi-calendar-check',
+        route: '/provider/my-bookings',
+        roles: [
+            AppConstants.ROLES.SERVICE_PROVIDER
+        ]
+    },
+
+    {
+        id: 'provider-earnings',
+        title: 'Earnings',
+        icon: 'bi bi-cash-coin',
+        route: '/provider/earnings',
+        roles: [
+            AppConstants.ROLES.SERVICE_PROVIDER
+        ]
+    },
+
+    {
+        id: 'provider-reviews',
+        title: 'Reviews',
+        icon: 'bi bi-star',
+        route: '/provider/reviews',
+        roles: [
+            AppConstants.ROLES.SERVICE_PROVIDER
+        ]
+    },
+
+    {
+        id: 'provider-notifications',
+        title: 'Notifications',
+        icon: 'bi bi-bell',
+        route: '/provider/notifications',
+        roles: [
+            AppConstants.ROLES.SERVICE_PROVIDER
+        ]
+    },
+
+    {
+        id: 'provider-profile',
+        title: 'Profile',
+        icon: 'bi bi-person-circle',
+        route: '/provider/profile',
+        roles: [
+            AppConstants.ROLES.SERVICE_PROVIDER
         ]
     }
 

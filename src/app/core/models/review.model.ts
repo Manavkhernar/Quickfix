@@ -1,4 +1,4 @@
-import { PaginationParams } from './api-response.model';
+import { PagedResult, PaginationParams } from './api-response.model';
 
 export interface ReviewListDto {
     reviewId: number;
@@ -23,4 +23,15 @@ export interface ReviewDetailsDto {
 
 export interface ReviewListQuery extends PaginationParams {
     rating?: number | null;
+}
+
+export interface ProviderReviewsReceivedDto {
+    totalReviews: number;
+    averageRating: number;
+    fiveStarCount: number;
+    fourStarCount: number;
+    threeStarCount: number;
+    twoStarCount: number;
+    oneStarCount: number;
+    reviews: PagedResult<ReviewListDto>;
 }

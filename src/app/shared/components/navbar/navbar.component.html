@@ -21,11 +21,74 @@
     <div class="navbar-right">
 
         <!-- Notification -->
-        <button class="icon-btn">
+        <div class="notification-wrapper" (click)="stopPropagation($event)">
 
-            <i class="bi bi-bell"></i>
+            <button type="button" class="icon-btn notification-btn" (click)="toggleNotificationDropdown()">
 
-        </button>
+                <i class="bi bi-bell"></i>
+
+                @if(role === 'ServiceProvider' && unreadCount > 0){
+                <span class="notification-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+                }
+
+            </button>
+
+            @if(isNotificationDropdownOpen){
+
+            <div class="notification-menu">
+
+                <div class="notification-menu-header">
+                    <strong>Notifications</strong>
+                    @if(unreadCount > 0){
+                    <span>{{ unreadCount }} unread</span>
+                    }
+                </div>
+
+                @if(isLoadingNotifications){
+                <div class="notification-loading">
+                    <div class="spinner-border spinner-border-sm text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+                }
+                @else if(notifications.length === 0){
+                <div class="notification-empty">
+                    No notifications found.
+                </div>
+                }
+                @else{
+                <div class="notification-items">
+                    @for(notification of notifications; track notification.notificationId){
+                    <button
+                        type="button"
+                        class="notification-item"
+                        [class.unread]="!notification.isRead"
+                        (click)="markNotificationAsRead(notification)">
+
+                        @if(!notification.isRead){
+                        <span class="unread-dot"></span>
+                        }
+
+                        <span class="notification-text">
+                            <strong>{{ notification.title || 'Notification' }}</strong>
+                            <small>{{ shortMessage(notification.message) }}</small>
+                            <em>{{ notification.createdDate | date:'dd-MMM-yyyy, hh:mm a' }}</em>
+                        </span>
+
+                    </button>
+                    }
+                </div>
+                }
+
+                <button type="button" class="view-all-notifications" (click)="viewAllNotifications()">
+                    View All Notifications
+                </button>
+
+            </div>
+
+            }
+
+        </div>
 
         <!-- Profile -->
         <div class="profile" (click)="toggleDropdown()" (click)="stopPropagation($event)">
@@ -52,25 +115,55 @@
 
             <div class="dropdown-menu">
 
-                <button>
+                <button
+                    type="button"
+                    [class.disabled-item]="!canOpenMyProfile()"
+                    [disabled]="!canOpenMyProfile()"
+                    (click)="goToMyProfile()">
 
                     <i class="bi bi-person"></i>
 
-                    My Profile
+                    <span>My Profile</span>
+
+                    @if(!canOpenMyProfile()){
+                    <small>Coming Soon</small>
+                    }
 
                 </button>
 
-                <button>
+                <button type="button" class="disabled-item" disabled>
 
                     <i class="bi bi-key"></i>
 
-                    Change Password
+                    <span>Change Password</span>
+
+                    <small>Coming Soon</small>
+
+                </button>
+
+                <button type="button" class="disabled-item" disabled>
+
+                    <i class="bi bi-gear"></i>
+
+                    <span>Settings</span>
+
+                    <small>Coming Soon</small>
+
+                </button>
+
+                <button type="button" class="disabled-item" disabled>
+
+                    <i class="bi bi-question-circle"></i>
+
+                    <span>Help & Support</span>
+
+                    <small>Coming Soon</small>
 
                 </button>
 
                 <hr>
 
-                <button class="logout" (click)="logout()">
+                <button type="button" class="logout" (click)="logout()">
 
                     <i class="bi bi-box-arrow-right"></i>
 

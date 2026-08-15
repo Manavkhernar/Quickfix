@@ -1,0 +1,192 @@
+.earnings-page {
+    min-height: calc(100vh - 118px);
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.page-header h1 {
+    color: #17233c;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.summary-card {
+    position: relative;
+    min-height: 150px;
+    background: #ffffff;
+    border: 1px solid #edf1f7;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, .08);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    overflow: hidden;
+}
+
+.summary-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 5px;
+    background: #0d6efd;
+}
+
+.summary-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    background: #eef5ff;
+    color: #0d6efd;
+}
+
+.summary-icon i {
+    font-size: 1.55rem;
+}
+
+.summary-content {
+    min-width: 0;
+}
+
+.summary-value {
+    color: #17233c;
+    font-size: 1.85rem;
+    line-height: 1.1;
+    font-weight: 800;
+    word-break: break-word;
+}
+
+.summary-title {
+    color: #6c7a92;
+    font-size: .95rem;
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.summary-card.earnings::before,
+.summary-card.earnings .summary-icon {
+    background: #fff0e8;
+    color: #fd7e14;
+}
+
+.summary-card.jobs::before,
+.summary-card.jobs .summary-icon {
+    background: #eef5ff;
+    color: #0d6efd;
+}
+
+.summary-card.month::before,
+.summary-card.month .summary-icon {
+    background: #e9f8ec;
+    color: #20c997;
+}
+
+.summary-card.average::before,
+.summary-card.average .summary-icon {
+    background: #fff8dd;
+    color: #ffc107;
+}
+
+.module-panel {
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .05);
+    overflow: hidden;
+}
+
+.panel-title {
+    background: #0d6efd;
+    color: #ffffff;
+    font-weight: 700;
+    padding: 14px 18px;
+}
+
+.list-toolbar {
+    padding: 16px 18px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.search-box {
+    display: flex;
+    min-width: 320px;
+}
+
+.search-box .form-control {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.search-box .btn {
+    border-radius: 0;
+}
+
+.search-box .btn:last-child {
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+
+.sort-button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.table th {
+    white-space: nowrap;
+    font-size: .85rem;
+}
+
+.table td {
+    vertical-align: middle;
+    font-size: .9rem;
+}
+
+.pagination-row {
+    padding: 10px 18px 16px;
+}
+
+@media (max-width: 767.98px) {
+    .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .page-header h1 {
+        font-size: 1.55rem;
+    }
+
+    .toolbar-right,
+    .search-box,
+    .list-toolbar .btn {
+        width: 100%;
+    }
+
+    .summary-value {
+        font-size: 1.55rem;
+    }
+}

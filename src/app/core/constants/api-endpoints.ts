@@ -41,6 +41,16 @@ export const ApiEndpoints = {
         DETAILS: (id: number) => `/Booking/${id}`
     },
 
+    PROVIDER_BOOKINGS: {
+        PENDING: '/ProviderBooking/pending',
+        MY_BOOKINGS: '/ProviderBooking/my-bookings',
+        DETAILS: (id: number) => `/ProviderBooking/${id}`,
+        ACCEPT: (id: number) => `/ProviderBooking/accept/${id}`,
+        REJECT: (id: number) => `/ProviderBooking/reject/${id}`,
+        START: (id: number) => `/ProviderBooking/start/${id}`,
+        COMPLETE: (id: number) => `/ProviderBooking/complete/${id}`
+    },
+
     PAYMENTS: {
         LIST: '/Payment/list',
         DETAILS: (id: number) => `/Payment/details/${id}`,
@@ -52,6 +62,7 @@ export const ApiEndpoints = {
 
     REVIEWS: {
         LIST: '/Review/list',
+        RECEIVED: '/Review/received',
         CREATE: '/Review',
         MY: '/Review/my-reviews',
         PROVIDER: (providerId: number) => `/Review/provider/${providerId}`,
@@ -61,6 +72,25 @@ export const ApiEndpoints = {
 
     DASHBOARD: {
         SUMMARY: '/Dashboard'
+    },
+
+    PROVIDER_DASHBOARD: {
+        SUMMARY: '/ProviderDashboard'
+    },
+
+    PROVIDER_PROFILE: {
+        BASE: '/ProviderProfile'
+    },
+
+    PROVIDER_EARNINGS: {
+        BASE: '/ProviderEarnings'
+    },
+
+    NOTIFICATIONS: {
+        MY: '/Notification/my-notifications',
+        UNREAD_COUNT: '/Notification/unread-count',
+        READ: (id: number) => `/Notification/read/${id}`,
+        READ_ALL: '/Notification/read-all'
     }
 
 };

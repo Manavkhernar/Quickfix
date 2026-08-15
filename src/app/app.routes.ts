@@ -28,6 +28,15 @@ export const routes: Routes = [  // Default Route
                 .then(m => m.ADMIN_ROUTES)
     },
 
+    {
+        path: 'provider',
+        component: DashboardLayoutComponent,
+        canActivate: [authGuard],
+        loadChildren: () =>
+            import('./features/provider/provider.routes')
+                .then(m => m.PROVIDER_ROUTES)
+    },
+
     // Wildcard
     {
         path: '**',

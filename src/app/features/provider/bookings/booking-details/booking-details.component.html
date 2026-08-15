@@ -1,0 +1,217 @@
+<section class="booking-details-page">
+
+    <div class="module-panel">
+
+        <div class="panel-title">
+            <span>Booking Details</span>
+
+            <button type="button" class="btn btn-outline-light btn-sm" (click)="backToBookings()">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back
+            </button>
+        </div>
+
+        @if(loading()){
+        <div class="details-placeholder">
+            Loading booking details...
+        </div>
+        } @else {
+
+        @if(booking(); as item){
+        <div class="details-body">
+
+            <div class="booking-summary">
+                <div>
+                    <h2>Booking #{{ item.bookingId }}</h2>
+                    <span class="badge" [ngClass]="statusBadgeClass(item.status)">
+                        {{ item.status }}
+                    </span>
+                </div>
+
+                <div class="action-buttons">
+                    @if(item.status === 'Pending'){
+                    <button type="button" class="btn btn-success btn-sm" (click)="acceptBooking()" [disabled]="actionProcessing()">
+                        <i class="bi bi-check-lg me-1"></i>
+                        Accept
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm" (click)="openRejectModal()" [disabled]="actionProcessing()">
+                        <i class="bi bi-x-lg me-1"></i>
+                        Reject
+                    </button>
+                    }
+
+                    @if(item.status === 'Accepted'){
+                    <button type="button" class="btn btn-primary btn-sm" (click)="startWork()" [disabled]="actionProcessing()">
+                        <i class="bi bi-play-fill me-1"></i>
+                        Start Work
+                    </button>
+                    }
+
+                    @if(item.status === 'InProgress'){
+                    <button type="button" class="btn btn-success btn-sm" (click)="completeWork()" [disabled]="actionProcessing()">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Complete Work
+                    </button>
+                    }
+                </div>
+            </div>
+
+            @if(item.status === 'Rejected' && item.rejectionReason){
+            <div class="alert alert-danger rejection-alert">
+                <div class="fw-semibold mb-1">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    Rejection Reason
+                </div>
+                <div>{{ item.rejectionReason }}</div>
+            </div>
+            }
+
+            <div class="details-grid">
+                <div class="info-card">
+                    <h3>Booking Information</h3>
+
+                    <div class="detail-item">
+                        <label>BookingId</label>
+                        <span>#{{ item.bookingId }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>BookingDate</label>
+                        <span>{{ item.bookingDate | date:'dd-MMM-yyyy' }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Amount</label>
+                        <span>{{ item.amount | currency:'INR':'symbol':'1.0-0' }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Status</label>
+                        <span>{{ item.status || '-' }}</span>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3>Customer Information</h3>
+
+                    <div class="detail-item">
+                        <label>CustomerName</label>
+                        <span>{{ item.customerName || '-' }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>CustomerPhone</label>
+                        <span>{{ item.customerPhone || '-' }}</span>
+                    </div>
+
+                    <div class="detail-item stacked">
+                        <label>Address</label>
+                        <span>{{ item.address || '-' }}</span>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3>Service Information</h3>
+
+                    <div class="detail-item">
+                        <label>ServiceName</label>
+                        <span>{{ item.serviceName || '-' }}</span>
+                    </div>
+
+                    <div class="detail-item stacked">
+                        <label>Notes</label>
+                        <span>{{ item.notes || '-' }}</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        } @else {
+        <div class="details-placeholder">
+            No booking details found.
+        </div>
+        }
+
+        }
+
+    </div>
+
+    @if(rejectModalOpen()){
+    @if(booking(); as item){
+    <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">
+                        Reject Booking
+                    </h2>
+                    <button type="button" class="btn-close" aria-label="Close" (click)="closeRejectModal()" [disabled]="rejectProcessing()"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="reject-icon">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+
+                    <p class="warning-text">
+                        Please provide a clear reason before rejecting this booking.
+                    </p>
+
+                    <div class="modal-booking-summary">
+                        <div>
+                            <span>Booking</span>
+                            <strong>#{{ item.bookingId }}</strong>
+                        </div>
+                        <div>
+                            <span>Customer</span>
+                            <strong>{{ item.customerName || '-' }}</strong>
+                        </div>
+                        <div>
+                            <span>Service</span>
+                            <strong>{{ item.serviceName || '-' }}</strong>
+                        </div>
+                    </div>
+
+                    <label class="form-label" for="rejectionReason">
+                        Rejection Reason <span class="text-danger">*</span>
+                    </label>
+                    <textarea
+                        id="rejectionReason"
+                        class="form-control"
+                        rows="4"
+                        maxlength="500"
+                        placeholder="Enter rejection reason"
+                        [value]="rejectionReason()"
+                        (input)="onRejectionReasonInput($event)"
+                        (blur)="rejectionTouched.set(true)"
+                        [disabled]="rejectProcessing()"></textarea>
+
+                    <div class="reason-footer">
+                        <div class="validation-message">
+                            {{ rejectionReasonError() }}
+                        </div>
+                        <div class="character-count">
+                            {{ rejectionReason().length }}/500
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" (click)="closeRejectModal()" [disabled]="rejectProcessing()">
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-danger" (click)="submitRejectBooking()" [disabled]="!canSubmitReject()">
+                        @if(rejectProcessing()){
+                        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                        }
+                        Reject Booking
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+    }
+    }
+
+</section>

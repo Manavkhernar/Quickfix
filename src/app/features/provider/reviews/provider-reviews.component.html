@@ -1,0 +1,139 @@
+<section class="reviews-page">
+
+    <div class="page-header mb-4">
+        <div>
+            <h1>Reviews</h1>
+            <p class="mb-0 text-muted">View ratings and feedback received from customers</p>
+        </div>
+
+        <button type="button" class="btn btn-outline-primary" (click)="loadReviews()">
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Refresh
+        </button>
+    </div>
+
+    <div class="row g-4 mb-4">
+        @for(card of cards(); track card.title){
+        <div class="col-xl-3 col-lg-4 col-md-6 col-12">
+            <div class="summary-card" [ngClass]="card.colorClass">
+                <div class="summary-icon">
+                    <i [class]="card.icon"></i>
+                </div>
+                <div class="summary-content">
+                    <div class="summary-value">{{ card.value }}</div>
+                    <div class="summary-title">{{ card.title }}</div>
+                </div>
+            </div>
+        </div>
+        }
+    </div>
+
+    <div class="module-panel">
+        <div class="panel-title">
+            Reviews Received
+        </div>
+
+        <div class="list-toolbar">
+            <div class="toolbar-right">
+                <select class="form-select rating-filter" [value]="rating() ?? ''" (change)="onRatingChange($event)">
+                    <option value="">All Rating</option>
+                    @for(option of ratingOptions; track option){
+                    <option [value]="option">{{ option }} Star</option>
+                    }
+                </select>
+
+                <div class="search-box">
+                    <input
+                        class="form-control"
+                        placeholder="Search customer or service..."
+                        [value]="search()"
+                        (input)="onSearchInput($event)"
+                        (keydown)="onSearchKeydown($event)" />
+
+                    <button type="button" class="btn btn-outline-secondary" (click)="onSearch()">
+                        <i class="bi bi-search"></i>
+                    </button>
+
+                    @if(search()){
+                    <button type="button" class="btn btn-outline-secondary" (click)="clearSearch()">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                    }
+                </div>
+
+                <button type="button" class="btn btn-outline-primary" (click)="loadReviews()">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
+            </div>
+        </div>
+
+        <app-data-table
+            [loading]="loading()"
+            [hasData]="reviews().length > 0"
+            emptyTitle="No reviews received yet."
+            emptyMessage="">
+
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('CustomerName')">
+                                Customer Name
+                                <i [class]="sortIcon('CustomerName')"></i>
+                            </button>
+                        </th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('ServiceName')">
+                                Service Name
+                                <i [class]="sortIcon('ServiceName')"></i>
+                            </button>
+                        </th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('Rating')">
+                                Rating
+                                <i [class]="sortIcon('Rating')"></i>
+                            </button>
+                        </th>
+                        <th>Comment</th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('ReviewDate')">
+                                Review Date
+                                <i [class]="sortIcon('ReviewDate')"></i>
+                            </button>
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for(review of reviews(); track review.reviewId; let index = $index){
+                    <tr>
+                        <td>{{ rowNumber(index) }}</td>
+                        <td>{{ review.customerName || '-' }}</td>
+                        <td>{{ review.serviceName || '-' }}</td>
+                        <td>
+                            <span class="rating-badge">
+                                <i class="bi bi-star-fill"></i>
+                                {{ ratingText(review.rating) }}
+                            </span>
+                        </td>
+                        <td class="comment-cell">{{ review.comment || '-' }}</td>
+                        <td>{{ review.reviewDate | date:'dd-MMM-yyyy' }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </app-data-table>
+
+        <div class="pagination-row">
+            <app-pagination
+                [currentPage]="currentPage()"
+                [pageSize]="pageSize()"
+                [totalRecords]="totalRecords()"
+                (pageChange)="onPageChange($event)"
+                (pageSizeChange)="onPageSizeChange($event)">
+            </app-pagination>
+        </div>
+    </div>
+
+</section>

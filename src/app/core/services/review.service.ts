@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiEndpoints } from '../constants/api-endpoints';
 import { ApiResponse, PagedResult } from '../models/api-response.model';
-import { ReviewDetailsDto, ReviewListDto, ReviewListQuery } from '../models/review.model';
+import { ProviderReviewsReceivedDto, ReviewDetailsDto, ReviewListDto, ReviewListQuery } from '../models/review.model';
 
 @Injectable({
     providedIn: 'root'
@@ -26,6 +26,13 @@ export class ReviewService {
     getReviewDetails(id: number): Observable<ApiResponse<ReviewDetailsDto>> {
         return this.http.get<ApiResponse<ReviewDetailsDto>>(
             `${environment.apiUrl}${ApiEndpoints.REVIEWS.DETAILS(id)}`
+        );
+    }
+
+    getReceivedReviews(query: ReviewListQuery): Observable<ApiResponse<ProviderReviewsReceivedDto>> {
+        return this.http.get<ApiResponse<ProviderReviewsReceivedDto>>(
+            `${environment.apiUrl}${ApiEndpoints.REVIEWS.RECEIVED}`,
+            { params: this.buildListParams(query) }
         );
     }
 

@@ -1,0 +1,194 @@
+<section class="booking-requests-page">
+
+    <div class="module-panel">
+
+        <div class="panel-title">
+            Booking Requests
+        </div>
+
+        <div class="list-toolbar">
+            <div class="search-box">
+                <input
+                    class="form-control"
+                    placeholder="Search..."
+                    [value]="search()"
+                    (input)="onSearchInput($event)"
+                    (keydown)="onSearchKeydown($event)" />
+
+                <button type="button" class="btn btn-outline-secondary" (click)="onSearch()">
+                    <i class="bi bi-search"></i>
+                </button>
+
+                @if(search()){
+                <button type="button" class="btn btn-outline-secondary" (click)="clearSearch()">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+                }
+            </div>
+        </div>
+
+        <app-data-table
+            [loading]="loading()"
+            [hasData]="bookings().length > 0"
+            emptyTitle="No booking requests found"
+            emptyMessage="">
+
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('customerName')">
+                                Customer
+                                <i [class]="sortIcon('customerName')"></i>
+                            </button>
+                        </th>
+                        <th>Phone</th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('serviceName')">
+                                Service
+                                <i [class]="sortIcon('serviceName')"></i>
+                            </button>
+                        </th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('bookingDate')">
+                                Booking Date
+                                <i [class]="sortIcon('bookingDate')"></i>
+                            </button>
+                        </th>
+                        <th>Address</th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('amount')">
+                                Amount
+                                <i [class]="sortIcon('amount')"></i>
+                            </button>
+                        </th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for(booking of bookings(); track booking.bookingId; let index = $index){
+                    <tr>
+                        <td>{{ rowNumber(index) }}</td>
+                        <td>{{ booking.customerName || '-' }}</td>
+                        <td>{{ booking.customerPhone || '-' }}</td>
+                        <td>{{ booking.serviceName || '-' }}</td>
+                        <td>{{ booking.bookingDate | date:'dd-MMM-yyyy' }}</td>
+                        <td>{{ booking.address || '-' }}</td>
+                        <td>{{ booking.amount | currency:'INR':'symbol':'1.0-0' }}</td>
+                        <td>
+                            <span class="badge bg-warning text-dark">
+                                {{ booking.status || 'Pending' }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button" class="btn btn-sm btn-outline-primary" (click)="viewBooking(booking)" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-success" (click)="acceptBooking(booking)" title="Accept">
+                                    <i class="bi bi-check-lg"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" (click)="rejectBooking(booking)" title="Reject">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+
+        </app-data-table>
+
+        <div class="pagination-row">
+            <app-pagination
+                [currentPage]="currentPage()"
+                [pageSize]="pageSize()"
+                [totalRecords]="totalRecords()"
+                (pageChange)="onPageChange($event)"
+                (pageSizeChange)="onPageSizeChange($event)">
+            </app-pagination>
+        </div>
+
+    </div>
+
+    @if(selectedBooking(); as booking){
+    <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">
+                        Reject Booking
+                    </h2>
+                    <button type="button" class="btn-close" aria-label="Close" (click)="closeRejectModal()" [disabled]="rejectProcessing()"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="reject-icon">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+
+                    <p class="warning-text">
+                        Please provide a clear reason before rejecting this booking.
+                    </p>
+
+                    <div class="booking-summary">
+                        <div>
+                            <span>Booking</span>
+                            <strong>#{{ booking.bookingId }}</strong>
+                        </div>
+                        <div>
+                            <span>Customer</span>
+                            <strong>{{ booking.customerName || '-' }}</strong>
+                        </div>
+                        <div>
+                            <span>Service</span>
+                            <strong>{{ booking.serviceName || '-' }}</strong>
+                        </div>
+                    </div>
+
+                    <label class="form-label" for="rejectionReason">
+                        Rejection Reason <span class="text-danger">*</span>
+                    </label>
+                    <textarea
+                        id="rejectionReason"
+                        class="form-control"
+                        rows="4"
+                        maxlength="500"
+                        placeholder="Enter rejection reason"
+                        [value]="rejectionReason()"
+                        (input)="onRejectionReasonInput($event)"
+                        (blur)="rejectionTouched.set(true)"
+                        [disabled]="rejectProcessing()"></textarea>
+
+                    <div class="reason-footer">
+                        <div class="validation-message">
+                            {{ rejectionReasonError() }}
+                        </div>
+                        <div class="character-count">
+                            {{ rejectionReason().length }}/500
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" (click)="closeRejectModal()" [disabled]="rejectProcessing()">
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-danger" (click)="submitRejectBooking()" [disabled]="!canSubmitReject()">
+                        @if(rejectProcessing()){
+                        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                        }
+                        Reject Booking
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+    }
+
+</section>

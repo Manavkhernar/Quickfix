@@ -13,6 +13,12 @@ export class RouteConstants {
   static readonly ADMIN_BOOKINGS = '/admin/bookings';
   // Provider
   static readonly PROVIDER_DASHBOARD = '/provider/dashboard';
+  static readonly PROVIDER_BOOKING_REQUESTS = '/provider/booking-requests';
+  static readonly PROVIDER_MY_BOOKINGS = '/provider/my-bookings';
+  static readonly PROVIDER_PROFILE = '/provider/profile';
+  static readonly PROVIDER_EARNINGS = '/provider/earnings';
+  static readonly PROVIDER_REVIEWS = '/provider/reviews';
+  static readonly PROVIDER_NOTIFICATIONS = '/provider/notifications';
   // Customer
   static readonly CUSTOMER_DASHBOARD = '/customer/dashboard';
 }
