@@ -21,6 +21,12 @@ export interface ReviewDetailsDto {
     reviewDate: string;
 }
 
+export interface ReviewCreateDto {
+    bookingId: number;
+    rating: number;
+    comment?: string | null;
+}
+
 export interface ReviewListQuery extends PaginationParams {
     rating?: number | null;
 }

@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 
 import { PagedResult } from '../../../../core/models/api-response.model';
 import { ReviewListDto, ReviewListQuery } from '../../../../core/models/review.model';
@@ -25,6 +26,7 @@ export class ReviewListComponent implements OnInit {
 
     protected readonly reviews = signal<ReviewListDto[]>([]);
     protected readonly loading = signal(false);
+    protected readonly deletingId = signal<number | null>(null);
     protected readonly search = signal('');
     protected readonly currentPage = signal(1);
     protected readonly pageSize = signal(10);
@@ -56,7 +58,9 @@ export class ReviewListComponent implements OnInit {
             rating: this.rating()
         };
 
-        this.reviewService.getReviews(query).subscribe({
+        this.reviewService.getReviews(query).pipe(
+            finalize(() => this.loading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.applyPagedResult(response.data);
@@ -65,10 +69,7 @@ export class ReviewListComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: () => { },
-            complete: () => {
-                this.loading.set(false);
-            }
+            error: () => { }
         });
     }
 
@@ -135,6 +136,38 @@ export class ReviewListComponent implements OnInit {
 
     protected viewReview(review: ReviewListDto): void {
         this.router.navigate(['/admin/reviews/details', review.reviewId]);
+    }
+
+    protected deleteReview(review: ReviewListDto): void {
+        if (this.deletingId()) {
+            return;
+        }
+
+        if (!confirm(`Delete review #${review.reviewId}?`)) {
+            return;
+        }
+
+        this.deletingId.set(review.reviewId);
+
+        this.reviewService.deleteReview(review.reviewId).pipe(
+            finalize(() => this.deletingId.set(null))
+        ).subscribe({
+            next: (response) => {
+                if (response.success) {
+                    this.toastService.success(response.message);
+
+                    if (this.reviews().length === 1 && this.currentPage() > 1) {
+                        this.currentPage.update(page => page - 1);
+                    }
+
+                    this.loadReviews();
+                    return;
+                }
+
+                this.toastService.error(response.message);
+            },
+            error: () => { }
+        });
     }
 
     protected rowNumber(index: number): number {

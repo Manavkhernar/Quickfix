@@ -1,0 +1,109 @@
+<section class="customer-payment-details-page">
+
+    <div class="module-panel">
+
+        <div class="panel-title">
+            <span>Payment Details</span>
+
+            <button type="button" class="btn btn-outline-light btn-sm" (click)="backToPayments()">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Payments
+            </button>
+        </div>
+
+        @if(loading()){
+        <div class="details-placeholder">
+            Loading payment details...
+        </div>
+        } @else {
+
+        @if(payment(); as item){
+        <div class="details-body">
+
+            <div class="payment-summary">
+                <div>
+                    <h2>Payment #{{ item.paymentId }}</h2>
+                    <span class="badge" [ngClass]="statusBadgeClass(item.paymentStatus)">
+                        {{ item.paymentStatus }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="details-grid">
+                <div class="info-card">
+                    <h3>Payment Information</h3>
+
+                    <div class="detail-item">
+                        <label>Payment ID</label>
+                        <span>#{{ item.paymentId }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Amount</label>
+                        <span>{{ item.amount | currency:'INR':'symbol':'1.0-0' }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Payment Method</label>
+                        <span>{{ item.paymentMethod || '-' }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Payment Status</label>
+                        <span class="badge" [ngClass]="statusBadgeClass(item.paymentStatus)">
+                            {{ item.paymentStatus }}
+                        </span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Transaction ID</label>
+                        <span>{{ item.transactionId || '-' }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Payment Date</label>
+                        <span>{{ item.paymentDate | date:'dd-MMM-yyyy, hh:mm a' }}</span>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3>Booking Information</h3>
+
+                    <div class="detail-item">
+                        <label>Booking ID</label>
+                        <span>#{{ item.bookingId }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Service Name</label>
+                        <span>{{ item.serviceName || '-' }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Provider Name</label>
+                        <span>{{ item.providerName || '-' }}</span>
+                    </div>
+                </div>
+
+                <div class="info-card customer-card">
+                    <h3>Customer Information</h3>
+
+                    <div class="detail-item">
+                        <label>Customer Name</label>
+                        <span>{{ item.customerName || '-' }}</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        } @else {
+        <div class="details-placeholder">
+            No payment details found.
+        </div>
+        }
+
+        }
+
+    </div>
+
+</section>

@@ -1,11 +1,16 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { ApiEndpoints } from '../constants/api-endpoints';
+import { SKIP_ERROR_TOAST } from '../constants/http-context.tokens';
 import { ApiResponse, PagedResult } from '../models/api-response.model';
-import { ProviderReviewsReceivedDto, ReviewDetailsDto, ReviewListDto, ReviewListQuery } from '../models/review.model';
+import { ProviderReviewsReceivedDto, ReviewCreateDto, ReviewDetailsDto, ReviewListDto, ReviewListQuery } from '../models/review.model';
+
+interface ReviewRequestOptions {
+    skipErrorToast?: boolean;
+}
 
 @Injectable({
     providedIn: 'root'
@@ -36,6 +41,35 @@ export class ReviewService {
         );
     }
 
+    createReview(model: ReviewCreateDto): Observable<ApiResponse<string>> {
+        return this.http.post<ApiResponse<string>>(
+            `${environment.apiUrl}${ApiEndpoints.REVIEWS.CREATE}`,
+            model
+        );
+    }
+
+    getReviewByBookingId(
+        bookingId: number,
+        options: ReviewRequestOptions = {}
+    ): Observable<ApiResponse<ReviewDetailsDto>> {
+        return this.http.get<ApiResponse<ReviewDetailsDto>>(
+            `${environment.apiUrl}${ApiEndpoints.REVIEWS.BY_BOOKING(bookingId)}`,
+            { context: this.buildContext(options) }
+        );
+    }
+
+    getMyReviews(): Observable<ApiResponse<ReviewListDto[]>> {
+        return this.http.get<ApiResponse<ReviewListDto[]>>(
+            `${environment.apiUrl}${ApiEndpoints.REVIEWS.MY}`
+        );
+    }
+
+    deleteReview(id: number): Observable<ApiResponse<string>> {
+        return this.http.delete<ApiResponse<string>>(
+            `${environment.apiUrl}${ApiEndpoints.REVIEWS.DELETE(id)}`
+        );
+    }
+
     private buildListParams(query: ReviewListQuery): HttpParams {
         let params = new HttpParams()
             .set('PageNumber', query.pageNumber)
@@ -55,5 +89,11 @@ export class ReviewService {
         }
 
         return params;
+    }
+
+    private buildContext(options: ReviewRequestOptions): HttpContext {
+        return options.skipErrorToast
+            ? new HttpContext().set(SKIP_ERROR_TOAST, true)
+            : new HttpContext();
     }
 }

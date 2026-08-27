@@ -1,0 +1,122 @@
+<section class="customer-providers-page">
+
+    <div class="page-header">
+        <div>
+            <button type="button" class="btn btn-link back-link" (click)="backToServices()">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Services
+            </button>
+
+            <h1>Service Providers</h1>
+            <p>Choose a verified provider for this service.</p>
+        </div>
+
+        <button type="button" class="btn btn-outline-primary refresh-btn" (click)="loadProviders()" [disabled]="loading()">
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Refresh
+        </button>
+    </div>
+
+    <div class="toolbar-card">
+        <div class="search-box">
+            <input
+                class="form-control"
+                placeholder="Search providers..."
+                [value]="searchText()"
+                (input)="onSearchInput($event)"
+                (keydown)="onSearchKeydown($event)" />
+
+            <button type="button" class="btn btn-outline-secondary" (click)="onSearch()">
+                <i class="bi bi-search"></i>
+            </button>
+
+            @if(searchText()){
+            <button type="button" class="btn btn-outline-secondary" (click)="clearSearch()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+            }
+        </div>
+
+        <select class="form-select toolbar-select" [value]="sortBy()" (change)="onSortChange($event)">
+            @for(option of sortOptions; track option.value){
+            <option [value]="option.value">{{ option.label }}</option>
+            }
+        </select>
+
+        <button type="button" class="btn btn-outline-secondary direction-btn" (click)="toggleSortDirection()">
+            <i [class]="isDescending() ? 'bi bi-sort-down' : 'bi bi-sort-up'"></i>
+            {{ isDescending() ? 'Desc' : 'Asc' }}
+        </button>
+
+        <select class="form-select toolbar-select" [value]="pageSize()" (change)="onPageSizeSelect($event)">
+            @for(size of pageSizeOptions; track size){
+            <option [value]="size">{{ size }} per page</option>
+            }
+        </select>
+    </div>
+
+    @if(!loading() && providers().length === 0){
+    <div class="empty-state">
+        <i class="bi bi-person-x"></i>
+        <h2>No verified providers available for this service.</h2>
+    </div>
+    }
+
+    @if(providers().length > 0){
+    <div class="providers-grid">
+        @for(provider of providers(); track provider.userId){
+        <article class="provider-card">
+            <div class="provider-header">
+                @if(provider.profileImage){
+                <img [src]="provider.profileImage" [alt]="provider.fullName" class="provider-image">
+                } @else {
+                <div class="provider-fallback">
+                    {{ initials(provider.fullName) }}
+                </div>
+                }
+
+                <div>
+                    <h2>{{ provider.fullName }}</h2>
+                    <span>{{ provider.serviceName || provider.serviceType || 'Service Provider' }}</span>
+                </div>
+            </div>
+
+            <div class="provider-meta">
+                <span>
+                    <i class="bi bi-briefcase"></i>
+                    {{ provider.experience ?? 0 }} years
+                </span>
+
+                <span>
+                    <i class="bi bi-tag"></i>
+                    {{ provider.serviceType || 'Service' }}
+                </span>
+            </div>
+
+            <p>{{ provider.description || 'No description available.' }}</p>
+
+            <div class="provider-footer">
+                <div class="amount">
+                    {{ provider.amount | currency:'INR':'symbol':'1.0-0' }}
+                </div>
+
+                <button type="button" class="btn btn-primary" (click)="bookService(provider)">
+                    Book Service
+                    <i class="bi bi-calendar-plus ms-1"></i>
+                </button>
+            </div>
+        </article>
+        }
+    </div>
+
+    <app-pagination
+        [currentPage]="currentPage()"
+        [pageSize]="pageSize()"
+        [totalRecords]="totalRecords()"
+        [pageSizeOptions]="pageSizeOptions"
+        (pageChange)="onPageChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)">
+    </app-pagination>
+    }
+
+</section>

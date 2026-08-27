@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 
 import { ProviderDashboardDto, ProviderDashboardRecentBookingDto } from '../../../core/models/provider-dashboard.model';
 import { ProviderDashboardService } from '../../../core/services/provider-dashboard.service';
@@ -44,7 +45,9 @@ export class ProviderDashboardComponent implements OnInit {
     protected loadDashboard(): void {
         this.loading.set(true);
 
-        this.providerDashboardService.getDashboard().subscribe({
+        this.providerDashboardService.getDashboard().pipe(
+            finalize(() => this.loading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.cards.set(this.buildCards(response.data));
@@ -54,14 +57,7 @@ export class ProviderDashboardComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to load provider dashboard.'
-                );
-            },
-            complete: () => {
-                this.loading.set(false);
-            }
+            error: () => { }
         });
     }
 

@@ -1,0 +1,105 @@
+<section class="customer-services-page">
+
+    <div class="page-header">
+        <div>
+            <h1>Browse Services</h1>
+            <p>Find active QuickFix services and choose a verified provider.</p>
+        </div>
+
+        <button type="button" class="btn btn-outline-primary refresh-btn" (click)="loadServices()" [disabled]="loading()">
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Refresh
+        </button>
+    </div>
+
+    <div class="toolbar-card">
+        <div class="search-box">
+            <input
+                class="form-control"
+                placeholder="Search services..."
+                [value]="searchText()"
+                (input)="onSearchInput($event)"
+                (keydown)="onSearchKeydown($event)" />
+
+            <button type="button" class="btn btn-outline-secondary" (click)="onSearch()">
+                <i class="bi bi-search"></i>
+            </button>
+
+            @if(searchText()){
+            <button type="button" class="btn btn-outline-secondary" (click)="clearSearch()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+            }
+        </div>
+
+        <select class="form-select toolbar-select" [value]="sortBy()" (change)="onSortChange($event)">
+            @for(option of sortOptions; track option.value){
+            <option [value]="option.value">{{ option.label }}</option>
+            }
+        </select>
+
+        <button type="button" class="btn btn-outline-secondary direction-btn" (click)="toggleSortDirection()">
+            <i [class]="isDescending() ? 'bi bi-sort-down' : 'bi bi-sort-up'"></i>
+            {{ isDescending() ? 'Desc' : 'Asc' }}
+        </button>
+
+        <select class="form-select toolbar-select" [value]="pageSize()" (change)="onPageSizeSelect($event)">
+            @for(size of pageSizeOptions; track size){
+            <option [value]="size">{{ size }} per page</option>
+            }
+        </select>
+    </div>
+
+    @if(!loading() && services().length === 0){
+    <div class="empty-state">
+        <i class="bi bi-inbox"></i>
+        <h2>No services available.</h2>
+    </div>
+    }
+
+    @if(services().length > 0){
+    <div class="services-grid">
+        @for(service of services(); track service.serviceId){
+        <article class="service-card">
+            <div class="service-card-header">
+                <div class="service-icon">
+                    <i class="bi bi-tools"></i>
+                </div>
+
+                <span class="badge bg-success">Active</span>
+            </div>
+
+            <h2>{{ service.serviceName }}</h2>
+
+            <div class="service-category">
+                <i class="bi bi-tag"></i>
+                {{ service.category }}
+            </div>
+
+            <p>{{ service.description || 'No description available.' }}</p>
+
+            <div class="service-footer">
+                <div class="price">
+                    {{ service.basePrice | currency:'INR':'symbol':'1.0-0' }}
+                </div>
+
+                <button type="button" class="btn btn-primary" (click)="viewProviders(service)">
+                    View Providers
+                    <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+            </div>
+        </article>
+        }
+    </div>
+
+    <app-pagination
+        [currentPage]="currentPage()"
+        [pageSize]="pageSize()"
+        [totalRecords]="totalRecords()"
+        [pageSizeOptions]="pageSizeOptions"
+        (pageChange)="onPageChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)">
+    </app-pagination>
+    }
+
+</section>

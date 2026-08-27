@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 
 import { PagedResult } from '../../../../core/models/api-response.model';
 import { ProviderListDto, ProviderListQuery } from '../../../../core/models/provider.model';
@@ -53,7 +54,9 @@ export class PendingProvidersComponent implements OnInit {
             isDescending: this.sortDirection() === 'desc'
         };
 
-        this.providerService.getPendingProviders(query).subscribe({
+        this.providerService.getPendingProviders(query).pipe(
+            finalize(() => this.loading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.applyPagedResult(response.data);
@@ -62,14 +65,7 @@ export class PendingProvidersComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to load pending providers.'
-                );
-            },
-            complete: () => {
-                this.loading.set(false);
-            }
+            error: () => { }
         });
     }
 
@@ -108,6 +104,10 @@ export class PendingProvidersComponent implements OnInit {
         this.loadPendingProviders();
     }
 
+    protected rowNumber(index: number): number {
+        return ((this.currentPage() - 1) * this.pageSize()) + index + 1;
+    }
+
     protected sortIcon(column: string): string {
         if (this.sortBy() !== column) {
             return 'bi bi-arrow-down-up';
@@ -138,7 +138,7 @@ export class PendingProvidersComponent implements OnInit {
 
         this.providerService.approveProvider(provider.userId).subscribe({
             next: (response) => this.handleActionResponse(response.success, response.message),
-            error: (error) => this.toastService.error(error.error?.message || 'Unable to approve provider.')
+            error: () => { }
         });
     }
 
@@ -149,7 +149,7 @@ export class PendingProvidersComponent implements OnInit {
 
         this.providerService.rejectProvider(provider.userId).subscribe({
             next: (response) => this.handleActionResponse(response.success, response.message),
-            error: (error) => this.toastService.error(error.error?.message || 'Unable to reject provider.')
+            error: () => { }
         });
     }
 

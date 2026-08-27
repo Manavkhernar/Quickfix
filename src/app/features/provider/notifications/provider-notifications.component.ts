@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
+import { finalize } from 'rxjs';
 
 import { PagedResult } from '../../../core/models/api-response.model';
 import { NotificationDto, NotificationListQuery } from '../../../core/models/notification.model';
@@ -50,7 +51,9 @@ export class ProviderNotificationsComponent implements OnInit {
             isRead: this.selectedReadFilter()
         };
 
-        this.notificationService.getMyNotifications(query).subscribe({
+        this.notificationService.getMyNotifications(query).pipe(
+            finalize(() => this.loading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.applyPagedResult(response.data);
@@ -59,14 +62,7 @@ export class ProviderNotificationsComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to load notifications.'
-                );
-            },
-            complete: () => {
-                this.loading.set(false);
-            }
+            error: () => { }
         });
     }
 
@@ -80,11 +76,7 @@ export class ProviderNotificationsComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to load unread count.'
-                );
-            }
+            error: () => { }
         });
     }
 
@@ -101,7 +93,9 @@ export class ProviderNotificationsComponent implements OnInit {
 
         this.actionLoading.set(true);
 
-        this.notificationService.markAsRead(notification.notificationId).subscribe({
+        this.notificationService.markAsRead(notification.notificationId).pipe(
+            finalize(() => this.actionLoading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.toastService.success(response.message);
@@ -112,14 +106,7 @@ export class ProviderNotificationsComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to mark notification as read.'
-                );
-            },
-            complete: () => {
-                this.actionLoading.set(false);
-            }
+            error: () => { }
         });
     }
 
@@ -130,7 +117,9 @@ export class ProviderNotificationsComponent implements OnInit {
 
         this.actionLoading.set(true);
 
-        this.notificationService.markAllAsRead().subscribe({
+        this.notificationService.markAllAsRead().pipe(
+            finalize(() => this.actionLoading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.toastService.success(response.message);
@@ -141,14 +130,7 @@ export class ProviderNotificationsComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to mark all notifications as read.'
-                );
-            },
-            complete: () => {
-                this.actionLoading.set(false);
-            }
+            error: () => { }
         });
     }
 

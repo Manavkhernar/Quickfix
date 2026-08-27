@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs';
 
 import { BookingDetailsDto } from '../../../../core/models/booking.model';
 import { BookingService } from '../../../../core/services/booking.service';
@@ -43,7 +44,9 @@ export class BookingDetailsComponent implements OnInit {
     protected loadBookingDetails(): void {
         this.loading.set(true);
 
-        this.bookingService.getBookingDetails(this.bookingId).subscribe({
+        this.bookingService.getBookingDetails(this.bookingId).pipe(
+            finalize(() => this.loading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.booking.set(response.data);
@@ -52,14 +55,7 @@ export class BookingDetailsComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to load booking details.'
-                );
-            },
-            complete: () => {
-                this.loading.set(false);
-            }
+            error: () => { }
         });
     }
 

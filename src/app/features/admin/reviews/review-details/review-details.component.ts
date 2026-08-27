@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs';
 
 import { ReviewDetailsDto } from '../../../../core/models/review.model';
 import { ReviewService } from '../../../../core/services/review.service';
@@ -43,7 +44,9 @@ export class ReviewDetailsComponent implements OnInit {
     protected loadReviewDetails(): void {
         this.loading.set(true);
 
-        this.reviewService.getReviewDetails(this.reviewId).subscribe({
+        this.reviewService.getReviewDetails(this.reviewId).pipe(
+            finalize(() => this.loading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.review.set(response.data);
@@ -52,14 +55,7 @@ export class ReviewDetailsComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to load review details.'
-                );
-            },
-            complete: () => {
-                this.loading.set(false);
-            }
+            error: () => { }
         });
     }
 

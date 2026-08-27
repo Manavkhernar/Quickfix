@@ -335,6 +335,11 @@
     margin-left: 20px;
 }
 
+.profile.static-profile {
+
+    cursor: default;
+}
+
 .avatar {
 
     width: 42px;
@@ -354,6 +359,19 @@
     justify-content: center;
 
     font-weight: 600;
+
+    overflow: hidden;
+}
+
+.avatar img {
+
+    width: 100%;
+
+    height: 100%;
+
+    object-fit: cover;
+
+    display: block;
 }
 
 .user-info {

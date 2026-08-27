@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 
 import { PagedResult } from '../../../../core/models/api-response.model';
 import { PaymentListDto, PaymentListQuery } from '../../../../core/models/payment.model';
@@ -59,7 +60,9 @@ export class PaymentListComponent implements OnInit {
             status: this.status()
         };
 
-        this.paymentService.getPayments(query).subscribe({
+        this.paymentService.getPayments(query).pipe(
+            finalize(() => this.loading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.applyPagedResult(response.data);
@@ -68,10 +71,7 @@ export class PaymentListComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: () => { },
-            complete: () => {
-                this.loading.set(false);
-            }
+            error: () => { }
         });
     }
 

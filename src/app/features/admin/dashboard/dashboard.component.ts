@@ -45,11 +45,7 @@ export class DashboardComponent implements OnInit {
                     this.toastService.error(response.message);
                 }
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to load dashboard.'
-                );
-            }
+            error: () => { }
         });
     }
 

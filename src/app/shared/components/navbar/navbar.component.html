@@ -27,7 +27,7 @@
 
                 <i class="bi bi-bell"></i>
 
-                @if(role === 'ServiceProvider' && unreadCount > 0){
+                @if((role === 'Admin' || role === 'ServiceProvider' || role === 'Customer') && unreadCount > 0){
                 <span class="notification-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
                 }
 
@@ -80,7 +80,10 @@
                 </div>
                 }
 
-                <button type="button" class="view-all-notifications" (click)="viewAllNotifications()">
+                <button
+                    type="button"
+                    class="view-all-notifications"
+                    (click)="viewAllNotifications()">
                     View All Notifications
                 </button>
 
@@ -91,10 +94,19 @@
         </div>
 
         <!-- Profile -->
-        <div class="profile" (click)="toggleDropdown()" (click)="stopPropagation($event)">
+        <div
+            class="profile"
+            [class.static-profile]="!canUseAccountDropdown()"
+            (click)="toggleDropdown()"
+            (click)="stopPropagation($event)">
 
             <div class="avatar">
+                @if(profileImage){
+                <img [src]="profileImage" [alt]="fullName" />
+                }
+                @else{
                 {{ initials }}
+                }
             </div>
 
             <div class="user-info">
@@ -109,9 +121,11 @@
 
             </div>
 
+            @if(canUseAccountDropdown()){
             <i class="bi bi-chevron-down"></i>
+            }
 
-            @if(isDropdownOpen){
+            @if(canUseAccountDropdown() && isDropdownOpen){
 
             <div class="dropdown-menu">
 
@@ -131,13 +145,11 @@
 
                 </button>
 
-                <button type="button" class="disabled-item" disabled>
+                <button type="button" (click)="goToChangePassword()">
 
                     <i class="bi bi-key"></i>
 
                     <span>Change Password</span>
-
-                    <small>Coming Soon</small>
 
                 </button>
 

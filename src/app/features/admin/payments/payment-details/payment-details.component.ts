@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs';
 
 import { PaymentDetailsDto } from '../../../../core/models/payment.model';
 import { PaymentService } from '../../../../core/services/payment.service';
@@ -43,7 +44,9 @@ export class PaymentDetailsComponent implements OnInit {
     protected loadPaymentDetails(): void {
         this.loading.set(true);
 
-        this.paymentService.getPaymentDetails(this.paymentId).subscribe({
+        this.paymentService.getPaymentDetails(this.paymentId).pipe(
+            finalize(() => this.loading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.payment.set(response.data);
@@ -52,14 +55,7 @@ export class PaymentDetailsComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to load payment details.'
-                );
-            },
-            complete: () => {
-                this.loading.set(false);
-            }
+            error: () => { }
         });
     }
 

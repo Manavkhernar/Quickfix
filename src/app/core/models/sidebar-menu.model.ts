@@ -20,7 +20,12 @@ export interface SidebarMenu {
     /**
      * Angular route
      */
-    route: string;
+    route?: string;
+
+    /**
+     * Sidebar action
+     */
+    action?: 'logout';
 
     /**
      * Child menus

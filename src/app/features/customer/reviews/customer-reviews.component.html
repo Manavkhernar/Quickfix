@@ -1,0 +1,67 @@
+<section class="customer-reviews-page">
+
+    <div class="module-panel">
+
+        <div class="panel-title">
+            <span>My Reviews</span>
+
+            <button type="button" class="btn btn-outline-light btn-sm" (click)="loadReviews()" [disabled]="loading()">
+                <i class="bi bi-arrow-clockwise me-1"></i>
+                Refresh
+            </button>
+        </div>
+
+        @if(loading()){
+        <div class="reviews-placeholder">
+            Loading reviews...
+        </div>
+        } @else {
+
+        @if(reviews().length > 0){
+        <div class="reviews-grid">
+            @for(review of reviews(); track review.reviewId){
+            <article class="review-card">
+                <div class="review-card-header">
+                    <div>
+                        <h2>{{ review.serviceName || 'Service' }}</h2>
+                        <p>{{ review.providerName || '-' }}</p>
+                    </div>
+                </div>
+
+                <div class="rating-row">
+                    <span class="stars">
+                        @for(star of ratingOptions; track star){
+                        <i class="bi" [ngClass]="star <= review.rating ? 'bi-star-fill' : 'bi-star'"></i>
+                        }
+                    </span>
+                    <strong>{{ review.rating }}/5 - {{ ratingLabel(review.rating) }}</strong>
+                </div>
+
+                <p class="review-comment">
+                    {{ review.comment || 'No comment added.' }}
+                </p>
+
+                <div class="review-meta">
+                    <span>
+                        <!-- <i class="bi bi-hash"></i> -->
+                        Booking ID: {{ review.bookingId }}
+                    </span>
+                    <span>
+                        <i class="bi bi-calendar3"></i>
+                        {{ review.reviewDate | date:'dd-MMM-yyyy' }}
+                    </span>
+                </div>
+            </article>
+            }
+        </div>
+        } @else {
+        <div class="reviews-placeholder">
+            <i class="bi bi-chat-square-text"></i>
+            <strong>No reviews submitted yet.</strong>
+        </div>
+        }
+
+        }
+
+    </div>
+</section>

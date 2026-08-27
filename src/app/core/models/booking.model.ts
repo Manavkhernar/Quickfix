@@ -20,6 +20,15 @@ export interface BookingDetailsDto {
     notes?: string | null;
     amount?: number | null;
     status: string;
+    rejectionReason?: string | null;
+}
+
+export interface BookingCreateDto {
+    serviceId: number;
+    providerId: number;
+    bookingDate: string;
+    address: string;
+    notes?: string | null;
 }
 
 export interface BookingListQuery extends PaginationParams {

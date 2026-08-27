@@ -69,7 +69,7 @@
             <table class="table align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>#</th>
+                        <th>SN</th>
                         <th>Payment ID</th>
                         <th>Booking ID</th>
                         <th>
@@ -105,8 +105,8 @@
                     @for(earning of earnings(); track earning.paymentId; let index = $index){
                     <tr>
                         <td>{{ rowNumber(index) }}</td>
-                        <td>#{{ earning.paymentId }}</td>
-                        <td>#{{ earning.bookingId }}</td>
+                        <td>{{ earning.paymentId }}</td>
+                        <td>{{ earning.bookingId }}</td>
                         <td>{{ earning.customerName || '-' }}</td>
                         <td>{{ earning.serviceName || '-' }}</td>
                         <td>{{ earning.amount | currency:'INR':'symbol':'1.0-0' }}</td>

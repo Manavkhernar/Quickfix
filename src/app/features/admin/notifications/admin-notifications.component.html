@@ -1,0 +1,137 @@
+<section class="notifications-page">
+
+    <div class="page-header mb-4">
+        <div>
+            <h1>Notifications</h1>
+            <p class="mb-0 text-muted">Stay updated with new registrations and system activity.</p>
+        </div>
+
+        <div class="header-actions">
+            <span class="unread-count">
+                <i class="bi bi-bell-fill"></i>
+                {{ unreadCount() }} Unread
+            </span>
+
+            <button
+                type="button"
+                class="btn btn-outline-primary"
+                [disabled]="unreadCount() === 0 || actionLoading()"
+                (click)="markAllAsRead()">
+                <i class="bi bi-check2-all me-1"></i>
+                Mark All as Read
+            </button>
+        </div>
+    </div>
+
+    <div class="module-panel">
+        <div class="panel-title">
+            Admin Notifications
+        </div>
+
+        <div class="filter-row">
+            <div class="btn-group" role="group" aria-label="Notification filter">
+                <button
+                    type="button"
+                    class="btn btn-outline-primary"
+                    [class.active]="filter() === 'all'"
+                    (click)="onFilterChange('all')">
+                    All
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-outline-primary"
+                    [class.active]="filter() === 'unread'"
+                    (click)="onFilterChange('unread')">
+                    Unread
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-outline-primary"
+                    [class.active]="filter() === 'read'"
+                    (click)="onFilterChange('read')">
+                    Read
+                </button>
+            </div>
+
+            <button type="button" class="btn btn-outline-secondary" (click)="loadNotifications()">
+                <i class="bi bi-arrow-clockwise"></i>
+            </button>
+        </div>
+
+        <div class="notification-list">
+            @if(loading()){
+            <div class="loading-state">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+            }
+            @else if(notifications().length === 0){
+            <div class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <h2>No notifications found.</h2>
+            </div>
+            }
+            @else{
+            @for(notification of notifications(); track notification.notificationId){
+            <article class="notification-card" [class.unread]="!notification.isRead">
+                <div class="notification-icon">
+                    @if(notification.isRead){
+                    <i class="bi bi-envelope-open"></i>
+                    }
+                    @else{
+                    <i class="bi bi-envelope-fill"></i>
+                    }
+                </div>
+
+                <div class="notification-content">
+                    <div class="notification-title-row">
+                        <h2>{{ notification.title || 'Notification' }}</h2>
+
+                        @if(!notification.isRead){
+                        <span class="status-badge unread-badge">Unread</span>
+                        }
+                        @else{
+                        <span class="status-badge read-badge">Read</span>
+                        }
+                    </div>
+
+                    <p>{{ notification.message || '-' }}</p>
+
+                    <div class="notification-date">
+                        <i class="bi bi-clock"></i>
+                        {{ notification.createdDate | date:'dd-MMM-yyyy, hh:mm a' }}
+                    </div>
+                </div>
+
+                @if(!notification.isRead){
+                <div class="notification-actions">
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-outline-success"
+                        [disabled]="actionLoading()"
+                        (click)="markAsRead(notification)">
+                        <i class="bi bi-check2 me-1"></i>
+                        Mark as Read
+                    </button>
+                </div>
+                }
+            </article>
+            }
+            }
+        </div>
+
+        <div class="pagination-row">
+            <app-pagination
+                [currentPage]="currentPage()"
+                [pageSize]="pageSize()"
+                [totalRecords]="totalRecords()"
+                (pageChange)="onPageChange($event)"
+                (pageSizeChange)="onPageSizeChange($event)">
+            </app-pagination>
+        </div>
+    </div>
+
+</section>

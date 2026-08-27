@@ -1,0 +1,376 @@
+<section class="customer-booking-details-page">
+
+    <div class="module-panel">
+
+        <div class="panel-title">
+            <span>Booking Details</span>
+
+            <button type="button" class="btn btn-outline-light btn-sm" (click)="backToBookings()">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to My Bookings
+            </button>
+        </div>
+
+        @if(loading()){
+        <div class="details-placeholder">
+            Loading booking details...
+        </div>
+        } @else {
+
+        @if(booking(); as item){
+        <div class="details-body">
+
+            <div class="booking-summary">
+                <div>
+                    <h2>Booking #{{ item.bookingId }}</h2>
+                    <span class="badge" [ngClass]="statusBadgeClass(item.status)">
+                        {{ item.status }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="timeline-card">
+                <h3>Booking Progress</h3>
+
+                <div class="booking-timeline" [class.rejected-flow]="item.status === 'Rejected'">
+                    @for(step of timelineSteps(item.status); track step.key){
+                    <div class="timeline-step" [ngClass]="timelineStepClass(item.status, step.key)">
+                        <div class="step-dot">
+                            @if(timelineStepClass(item.status, step.key) === 'completed'){
+                            <i class="bi bi-check-lg"></i>
+                            }
+                            @else if(timelineStepClass(item.status, step.key) === 'rejected'){
+                            <i class="bi bi-x-lg"></i>
+                            }
+                            @else {
+                            <span></span>
+                            }
+                        </div>
+                        <div class="step-label">{{ step.label }}</div>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            @if(showRejectionReason(item)){
+            <div class="alert alert-danger rejection-alert">
+                <div class="fw-semibold mb-1">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    Rejection Reason
+                </div>
+                <div>{{ item.rejectionReason }}</div>
+            </div>
+            }
+
+            @if(item.status === 'Completed'){
+            <div class="payment-card">
+                <div>
+                    <h3>Payment</h3>
+                    @if(paymentChecking()){
+                    <p>Checking payment status...</p>
+                    }
+                    @else if(showPaidState(item)){
+                    <p class="paid-text">
+                        <i class="bi bi-check-circle-fill me-1"></i>
+                        Payment Completed
+                    </p>
+                    }
+                    @else if(showPayNow(item)){
+                    <p>Complete the payment for this booking.</p>
+                    }
+                    @if(reviewChecking()){
+                    <p>Checking review status...</p>
+                    }
+                </div>
+
+                <div class="payment-actions">
+                    @if(showPaidState(item)){
+                    <button type="button" class="btn btn-outline-primary btn-sm" (click)="viewPayment()">
+                        <i class="bi bi-eye me-1"></i>
+                        View Payment
+                    </button>
+                    }
+
+                    @if(showPayNow(item)){
+                    <button type="button" class="btn btn-success btn-sm" (click)="openPaymentModal()">
+                        <i class="bi bi-credit-card me-1"></i>
+                        Pay Now
+                    </button>
+                    }
+
+                    @if(showRateService(item)){
+                    <button type="button" class="btn btn-warning btn-sm" (click)="openReviewModal()">
+                        <i class="bi bi-star me-1"></i>
+                        Rate Service
+                    </button>
+                    }
+                </div>
+            </div>
+            }
+
+            @if(showReviewedState(item)){
+            @if(review(); as currentReview){
+            <div class="review-state-card">
+                <div>
+                    <h3>Reviewed</h3>
+                    <div class="review-stars">
+                        @for(star of ratingOptions; track star){
+                        <i class="bi" [ngClass]="star <= currentReview.rating ? 'bi-star-fill' : 'bi-star'"></i>
+                        }
+                        <span>{{ ratingText(currentReview.rating) }}</span>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-outline-primary btn-sm" (click)="viewMyReviews()">
+                    <i class="bi bi-chat-square-text me-1"></i>
+                    View My Reviews
+                </button>
+            </div>
+            }
+            }
+
+            <div class="details-grid">
+                <div class="info-card">
+                    <h3>Booking Information</h3>
+
+                    <div class="detail-item">
+                        <label>Booking ID</label>
+                        <span>#{{ item.bookingId }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Booking Date</label>
+                        <span>{{ item.bookingDate | date:'dd-MMM-yyyy, hh:mm a' }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Status</label>
+                        <span class="badge" [ngClass]="statusBadgeClass(item.status)">
+                            {{ item.status }}
+                        </span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Amount</label>
+                        <span>{{ item.amount | currency:'INR':'symbol':'1.0-0' }}</span>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3>Service / Provider Information</h3>
+
+                    <div class="detail-item">
+                        <label>Service Name</label>
+                        <span>{{ item.serviceName || '-' }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Provider Name</label>
+                        <span>{{ item.providerName || '-' }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Customer Name</label>
+                        <span>{{ item.customerName || '-' }}</span>
+                    </div>
+                </div>
+
+                <div class="info-card address-card">
+                    <h3>Service Address</h3>
+
+                    <div class="detail-item stacked">
+                        <label>Address</label>
+                        <span>{{ item.address || '-' }}</span>
+                    </div>
+
+                    <div class="detail-item stacked">
+                        <label>Notes</label>
+                        <span>{{ item.notes || '-' }}</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        } @else {
+        <div class="details-placeholder">
+            No booking details found.
+        </div>
+        }
+
+        }
+
+    </div>
+
+    @if(paymentModalOpen()){
+    @if(booking(); as item){
+    <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">
+                        Pay Now
+                    </h2>
+                    <button type="button" class="btn-close" aria-label="Close" (click)="closePaymentModal()" [disabled]="payProcessing()"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="payment-icon">
+                        <i class="bi bi-credit-card"></i>
+                    </div>
+
+                    <div class="modal-payment-summary">
+                        <div>
+                            <span>Booking ID</span>
+                            <strong>#{{ item.bookingId }}</strong>
+                        </div>
+                        <div>
+                            <span>Service</span>
+                            <strong>{{ item.serviceName || '-' }}</strong>
+                        </div>
+                        <div>
+                            <span>Provider</span>
+                            <strong>{{ item.providerName || '-' }}</strong>
+                        </div>
+                        <div>
+                            <span>Amount</span>
+                            <strong>{{ item.amount | currency:'INR':'symbol':'1.0-0' }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="paymentMethod">Payment Method</label>
+                        <select
+                            id="paymentMethod"
+                            class="form-select"
+                            [value]="selectedPaymentMethod()"
+                            (change)="onPaymentMethodChange($event)"
+                            [disabled]="payProcessing()">
+                            @for(method of paymentMethods; track method){
+                            <option [value]="method">{{ method }}</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="form-label" for="transectionId">Transaction ID</label>
+                        <input
+                            id="transectionId"
+                            type="text"
+                            class="form-control"
+                            placeholder="Optional"
+                            [value]="transectionId()"
+                            (input)="onTransectionIdInput($event)"
+                            [disabled]="payProcessing()" />
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" (click)="closePaymentModal()" [disabled]="payProcessing()">
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-success" (click)="submitPayment()" [disabled]="payProcessing()">
+                        @if(payProcessing()){
+                        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                        }
+                        Confirm Payment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+    }
+    }
+
+    @if(reviewModalOpen()){
+    @if(booking(); as item){
+    <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">
+                        Rate Your Service
+                    </h2>
+                    <button type="button" class="btn-close" aria-label="Close" (click)="closeReviewModal()" [disabled]="reviewSubmitting()"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="review-icon">
+                        <i class="bi bi-star-fill"></i>
+                    </div>
+
+                    <div class="modal-payment-summary">
+                        <div>
+                            <span>Booking ID</span>
+                            <strong>#{{ item.bookingId }}</strong>
+                        </div>
+                        <div>
+                            <span>Service</span>
+                            <strong>{{ item.serviceName || '-' }}</strong>
+                        </div>
+                        <div>
+                            <span>Provider</span>
+                            <strong>{{ item.providerName || '-' }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label d-block">Your Rating <span class="text-danger">*</span></label>
+
+                        <div class="rating-picker" role="radiogroup" aria-label="Your Rating">
+                            @for(star of ratingOptions; track star){
+                            <button
+                                type="button"
+                                class="star-button"
+                                [class.selected]="star <= selectedRating()"
+                                (click)="selectRating(star)"
+                                [disabled]="reviewSubmitting()"
+                                [attr.aria-label]="ratingText(star)">
+                                <i class="bi" [ngClass]="star <= selectedRating() ? 'bi-star-fill' : 'bi-star'"></i>
+                            </button>
+                            }
+                        </div>
+
+                        <div class="rating-label">
+                            {{ selectedRating() ? ratingText(selectedRating()) : 'Select rating' }}
+                        </div>
+
+                        @if(isReviewRatingInvalid()){
+                        <div class="text-danger small mt-1">
+                            Rating is required.
+                        </div>
+                        }
+                    </div>
+
+                    <div>
+                        <label class="form-label" for="reviewComment">Write your review</label>
+                        <textarea
+                            id="reviewComment"
+                            class="form-control"
+                            rows="4"
+                            placeholder="Optional"
+                            [value]="reviewComment()"
+                            (input)="onReviewCommentInput($event)"
+                            [disabled]="reviewSubmitting()"></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" (click)="closeReviewModal()" [disabled]="reviewSubmitting()">
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-warning" (click)="submitReview()" [disabled]="reviewSubmitting()">
+                        @if(reviewSubmitting()){
+                        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                        }
+                        Submit Review
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+    }
+    }
+
+</section>

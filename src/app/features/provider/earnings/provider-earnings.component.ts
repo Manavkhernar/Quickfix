@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
+import { finalize } from 'rxjs';
 
 import { PagedResult } from '../../../core/models/api-response.model';
 import {
@@ -63,7 +64,9 @@ export class ProviderEarningsComponent implements OnInit {
             isDescending: this.sortDirection() === 'desc'
         };
 
-        this.providerEarningsService.getEarnings(query).subscribe({
+        this.providerEarningsService.getEarnings(query).pipe(
+            finalize(() => this.loading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.cards.set(this.buildCards(response.data));
@@ -73,14 +76,7 @@ export class ProviderEarningsComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to load earnings.'
-                );
-            },
-            complete: () => {
-                this.loading.set(false);
-            }
+            error: () => { }
         });
     }
 

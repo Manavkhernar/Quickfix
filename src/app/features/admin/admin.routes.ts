@@ -6,6 +6,7 @@ import { BookingListComponent } from './bookings/booking-list/booking-list.compo
 import { CustomerDetailsComponent } from './customers/customer-details/customer-details.component';
 import { CustomerListComponent } from './customers/customer-list/customer-list.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
+import { AdminNotificationsComponent } from './notifications/admin-notifications.component';
 import { PaymentDetailsComponent } from './payments/payment-details/payment-details.component';
 import { PaymentListComponent } from './payments/payment-list/payment-list.component';
 import { ProviderDetailsComponent } from './providers/provider-details/provider-details.component';
@@ -25,6 +26,15 @@ export const ADMIN_ROUTES: Routes = [
     {
         path: 'dashboard',
         component: DashboardComponent,
+        canActivate: [roleGuard],
+        data: {
+            role: AppConstants.ROLES.ADMIN
+        }
+    },
+
+    {
+        path: 'notifications',
+        component: AdminNotificationsComponent,
         canActivate: [roleGuard],
         data: {
             role: AppConstants.ROLES.ADMIN

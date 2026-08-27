@@ -37,6 +37,29 @@ export const routes: Routes = [  // Default Route
                 .then(m => m.PROVIDER_ROUTES)
     },
 
+    {
+        path: 'customer',
+        component: DashboardLayoutComponent,
+        canActivate: [authGuard],
+        loadChildren: () =>
+            import('./features/customer/customer.routes')
+                .then(m => m.CUSTOMER_ROUTES)
+    },
+
+    {
+        path: 'account/change-password',
+        component: DashboardLayoutComponent,
+        canActivate: [authGuard],
+        children: [
+            {
+                path: '',
+                loadComponent: () =>
+                    import('./features/account/change-password/change-password.component')
+                        .then(m => m.ChangePasswordComponent)
+            }
+        ]
+    },
+
     // Wildcard
     {
         path: '**',

@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiEndpoints } from '../constants/api-endpoints';
 import { ApiResponse, PagedResult } from '../models/api-response.model';
-import { ProviderDto, ProviderListDto, ProviderListQuery } from '../models/provider.model';
+import { CustomerProviderListDto, ProviderDto, ProviderListDto, ProviderListQuery } from '../models/provider.model';
 
 @Injectable({
     providedIn: 'root'
@@ -26,6 +26,13 @@ export class ProviderService {
     getVerifiedProviders(query: ProviderListQuery): Observable<ApiResponse<PagedResult<ProviderListDto>>> {
         return this.http.get<ApiResponse<PagedResult<ProviderListDto>>>(
             `${environment.apiUrl}${ApiEndpoints.PROVIDERS.VERIFIED}`,
+            { params: this.buildListParams(query) }
+        );
+    }
+
+    getProvidersByService(serviceId: number, query: ProviderListQuery): Observable<ApiResponse<PagedResult<CustomerProviderListDto>>> {
+        return this.http.get<ApiResponse<PagedResult<CustomerProviderListDto>>>(
+            `${environment.apiUrl}${ApiEndpoints.PROVIDERS.BY_SERVICE(serviceId)}`,
             { params: this.buildListParams(query) }
         );
     }

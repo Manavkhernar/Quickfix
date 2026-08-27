@@ -347,15 +347,15 @@
 
                                 <select class="form-select" formControlName="serviceId"
                                     (change)="onServiceChange($event)">
-
+                                    <!-- 
                                     <option value="">
                                         @if (isLoadingServices()) {
                                         Loading services...
                                         } @else {
                                         Select service
                                         }
-                                    </option>
-
+                                    </option> -->
+                                    <option [ngValue]="null">Select Service</option>
                                     @for (service of activeServices(); track service.serviceId) {
 
                                     <option [value]="service.serviceId">

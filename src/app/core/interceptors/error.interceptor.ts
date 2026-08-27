@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { catchError, throwError } from 'rxjs';
 import { HttpStatus } from '../constants/http-status.constants';
+import { SKIP_ERROR_TOAST } from '../constants/http-context.tokens';
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
     const toastr = inject(ToastrService);
@@ -40,7 +41,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                     break;
             }
 
-            toastr.error(message, 'Error');
+            if (!req.context.get(SKIP_ERROR_TOAST)) {
+                toastr.error(message, 'Error');
+            }
 
             return throwError(() => error);
 

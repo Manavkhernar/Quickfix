@@ -92,6 +92,28 @@
     transition: .25s ease;
 }
 
+.sidebar-action {
+
+    width: 100%;
+
+    border: 0;
+
+    background: transparent;
+
+    text-align: left;
+
+    cursor: pointer;
+}
+
+.logout-link {
+
+    margin-top: 12px;
+
+    border-top: 1px solid #ececec;
+
+    color: #dc3545;
+}
+
 .sidebar-link i {
 
     font-size: 1.15rem;
@@ -140,6 +162,13 @@
     background: #eef5ff;
 
     color: #0d6efd;
+}
+
+.logout-link:hover {
+
+    background: #fff5f5;
+
+    color: #dc3545;
 }
 
 .sidebar-link.active {

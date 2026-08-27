@@ -1,12 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { AppAssets } from '../../../core/constants/app-assets';
 import { AuthService } from '../../../core/services/auth.service';
 import { AppConstants } from '../../../core/constants/app.constants';
 import { LayoutService } from '../../../core/services/layout.service';
 import { NotificationDto } from '../../../core/models/notification.model';
 import { NotificationService } from '../../../core/services/notification.service';
+import { CustomerProfileService } from '../../../core/services/customer-profile.service';
+import { ProviderProfileService } from '../../../core/services/provider-profile.service';
 
 @Component({
     selector: 'app-navbar',
@@ -15,22 +18,26 @@ import { NotificationService } from '../../../core/services/notification.service
     templateUrl: './navbar.component.html',
     styleUrl: './navbar.component.scss'
 })
-export class NavbarComponent {
+export class NavbarComponent implements OnInit, OnDestroy {
 
     fullName = '';
     role = '';
+    profileImage: string | null = null;
 
     isDropdownOpen = false;
     isNotificationDropdownOpen = false;
     unreadCount = 0;
     notifications: NotificationDto[] = [];
     isLoadingNotifications = false;
+    private profileSubscription?: Subscription;
 
     constructor(
         private authService: AuthService,
         private router: Router,
         private layoutService: LayoutService,
-        private notificationService: NotificationService
+        private notificationService: NotificationService,
+        private customerProfileService: CustomerProfileService,
+        private providerProfileService: ProviderProfileService
     ) { }
     protected readonly assets = AppAssets;
     ngOnInit(): void {
@@ -39,10 +46,17 @@ export class NavbarComponent {
 
         this.role = this.authService.getUserRole() ?? '';
 
-        if (this.isServiceProvider()) {
+        this.loadNavbarProfile();
+        this.subscribeToProfileUpdates();
+
+        if (this.canUseNotifications()) {
             this.loadUnreadCount();
         }
 
+    }
+
+    ngOnDestroy(): void {
+        this.profileSubscription?.unsubscribe();
     }
 
     toggleSidebar(): void {
@@ -65,6 +79,11 @@ export class NavbarComponent {
 
     toggleDropdown(): void {
 
+        if (!this.canUseAccountDropdown()) {
+            this.isDropdownOpen = false;
+            return;
+        }
+
         this.isDropdownOpen = !this.isDropdownOpen;
         this.isNotificationDropdownOpen = false;
 
@@ -72,7 +91,7 @@ export class NavbarComponent {
 
     toggleNotificationDropdown(): void {
 
-        if (!this.isServiceProvider()) {
+        if (!this.canUseNotifications()) {
             return;
         }
 
@@ -88,7 +107,7 @@ export class NavbarComponent {
 
     canOpenMyProfile(): boolean {
 
-        return this.isServiceProvider();
+        return this.isServiceProvider() || this.isCustomer();
 
     }
 
@@ -100,25 +119,52 @@ export class NavbarComponent {
 
         this.isDropdownOpen = false;
 
-        this.router.navigate(['/provider/profile']);
+        if (this.isServiceProvider()) {
+            this.router.navigate(['/provider/profile']);
+            return;
+        }
+
+        if (this.isCustomer()) {
+            this.router.navigate(['/customer/profile']);
+        }
 
     }
 
     viewAllNotifications(): void {
 
-        if (!this.isServiceProvider()) {
+        if (!this.canUseNotifications()) {
             return;
         }
 
         this.isNotificationDropdownOpen = false;
 
-        this.router.navigate(['/provider/notifications']);
+        if (this.isAdmin()) {
+            this.router.navigate(['/admin/notifications']);
+            return;
+        }
+
+        if (this.isServiceProvider()) {
+            this.router.navigate(['/provider/notifications']);
+            return;
+        }
+
+        if (this.isCustomer()) {
+            this.router.navigate(['/customer/notifications']);
+        }
+
+    }
+
+    goToChangePassword(): void {
+
+        this.isDropdownOpen = false;
+
+        this.router.navigate(['/account/change-password']);
 
     }
 
     markNotificationAsRead(notification: NotificationDto): void {
 
-        if (!this.isServiceProvider() || notification.isRead) {
+        if (!this.canUseNotifications() || notification.isRead) {
             return;
         }
 
@@ -173,9 +219,33 @@ export class NavbarComponent {
 
     }
 
+    private isCustomer(): boolean {
+
+        return this.role === AppConstants.ROLES.CUSTOMER;
+
+    }
+
+    protected isAdmin(): boolean {
+
+        return this.role === AppConstants.ROLES.ADMIN;
+
+    }
+
+    protected canUseAccountDropdown(): boolean {
+
+        return this.isServiceProvider() || this.isCustomer();
+
+    }
+
+    private canUseNotifications(): boolean {
+
+        return this.isAdmin() || this.isServiceProvider() || this.isCustomer();
+
+    }
+
     private loadUnreadCount(): void {
 
-        this.notificationService.getUnreadCount().subscribe({
+        this.notificationService.getUnreadCount({ skipLoader: true }).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.unreadCount = response.data ?? 0;
@@ -190,10 +260,13 @@ export class NavbarComponent {
 
         this.isLoadingNotifications = true;
 
-        this.notificationService.getMyNotifications({
-            pageNumber: 1,
-            pageSize: 5
-        }).subscribe({
+        this.notificationService.getMyNotifications(
+            {
+                pageNumber: 1,
+                pageSize: 5
+            },
+            { skipLoader: true }
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.notifications = response.data?.items ?? [];
@@ -204,6 +277,57 @@ export class NavbarComponent {
                 this.isLoadingNotifications = false;
             }
         });
+
+    }
+
+    private loadNavbarProfile(): void {
+
+        if (this.isCustomer()) {
+            this.customerProfileService.getProfile({ skipLoader: true }).subscribe({
+                next: (response) => {
+                    if (response.success && response.data) {
+                        this.updateNavbarProfile(response.data.fullName, response.data.profileImage);
+                    }
+                },
+                error: () => { }
+            });
+            return;
+        }
+
+        if (this.isServiceProvider()) {
+            this.providerProfileService.getProfile({ skipLoader: true }).subscribe({
+                next: (response) => {
+                    if (response.success && response.data) {
+                        this.updateNavbarProfile(response.data.fullName, response.data.profileImage);
+                    }
+                },
+                error: () => { }
+            });
+        }
+
+    }
+
+    private subscribeToProfileUpdates(): void {
+
+        if (this.isCustomer()) {
+            this.profileSubscription = this.customerProfileService.profileUpdated$.subscribe((profile) => {
+                this.updateNavbarProfile(profile.fullName, profile.profileImage);
+            });
+            return;
+        }
+
+        if (this.isServiceProvider()) {
+            this.profileSubscription = this.providerProfileService.profileUpdated$.subscribe((profile) => {
+                this.updateNavbarProfile(profile.fullName, profile.profileImage);
+            });
+        }
+
+    }
+
+    private updateNavbarProfile(fullName: string, profileImage?: string | null): void {
+
+        this.fullName = fullName?.trim() || this.fullName;
+        this.profileImage = profileImage?.trim() || null;
 
     }
 

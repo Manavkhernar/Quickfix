@@ -1,11 +1,17 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { ApiEndpoints } from '../constants/api-endpoints';
+import { SKIP_ERROR_TOAST, SKIP_LOADER } from '../constants/http-context.tokens';
 import { ApiResponse, PagedResult } from '../models/api-response.model';
 import { NotificationDto, NotificationListQuery } from '../models/notification.model';
+
+interface NotificationRequestOptions {
+    skipLoader?: boolean;
+    skipErrorToast?: boolean;
+}
 
 @Injectable({
     providedIn: 'root'
@@ -16,16 +22,25 @@ export class NotificationService {
         private readonly http: HttpClient
     ) { }
 
-    getMyNotifications(query: NotificationListQuery): Observable<ApiResponse<PagedResult<NotificationDto>>> {
+    getMyNotifications(
+        query: NotificationListQuery,
+        options: NotificationRequestOptions = {}
+    ): Observable<ApiResponse<PagedResult<NotificationDto>>> {
         return this.http.get<ApiResponse<PagedResult<NotificationDto>>>(
             `${environment.apiUrl}${ApiEndpoints.NOTIFICATIONS.MY}`,
-            { params: this.buildParams(query) }
+            {
+                params: this.buildParams(query),
+                context: this.buildContext(options)
+            }
         );
     }
 
-    getUnreadCount(): Observable<ApiResponse<number>> {
+    getUnreadCount(options: NotificationRequestOptions = {}): Observable<ApiResponse<number>> {
         return this.http.get<ApiResponse<number>>(
-            `${environment.apiUrl}${ApiEndpoints.NOTIFICATIONS.UNREAD_COUNT}`
+            `${environment.apiUrl}${ApiEndpoints.NOTIFICATIONS.UNREAD_COUNT}`,
+            {
+                context: this.buildContext(options)
+            }
         );
     }
 
@@ -53,5 +68,21 @@ export class NotificationService {
         }
 
         return params;
+    }
+
+    private buildContext(options: NotificationRequestOptions): HttpContext {
+        let context = new HttpContext();
+
+        if (options.skipLoader) {
+            context = context
+                .set(SKIP_LOADER, true)
+                .set(SKIP_ERROR_TOAST, true);
+        }
+
+        if (options.skipErrorToast) {
+            context = context.set(SKIP_ERROR_TOAST, true);
+        }
+
+        return context;
     }
 }

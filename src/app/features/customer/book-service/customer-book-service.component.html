@@ -1,0 +1,114 @@
+<section class="book-service-page">
+
+    <div class="page-header">
+        <div>
+            <button type="button" class="btn btn-link back-link" (click)="backToProviders()">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Providers
+            </button>
+
+            <h1>Book Service</h1>
+            <p>Confirm your selected service and provider before booking.</p>
+        </div>
+    </div>
+
+    @if(service() && provider()){
+    <div class="summary-grid">
+        <div class="summary-card">
+            <div class="summary-icon">
+                <i class="bi bi-tools"></i>
+            </div>
+
+            <div>
+                <span>Service</span>
+                <strong>{{ service()?.serviceName }}</strong>
+                <small>{{ service()?.category }}</small>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon provider-icon">
+                <i class="bi bi-person-badge"></i>
+            </div>
+
+            <div>
+                <span>Provider</span>
+                <strong>{{ provider()?.fullName }}</strong>
+                <small>{{ provider()?.experience ?? 0 }} years experience</small>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon amount-icon">
+                <i class="bi bi-cash-coin"></i>
+            </div>
+
+            <div>
+                <span>Amount</span>
+                <strong>{{ provider()?.amount | currency:'INR':'symbol':'1.0-0' }}</strong>
+                <small>Final amount is set by backend</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <form [formGroup]="bookingForm" (ngSubmit)="submitBooking()">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Service</label>
+                    <input class="form-control" [value]="service()?.serviceName || ''" readonly>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Provider</label>
+                    <input class="form-control" [value]="provider()?.fullName || ''" readonly>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Booking Date <span>*</span></label>
+                    <input
+                        type="datetime-local"
+                        class="form-control"
+                        formControlName="bookingDate"
+                        [min]="minBookingDate">
+
+                    @if(isInvalid('bookingDate')){
+                    <div class="text-danger small mt-1">Booking date is required.</div>
+                    }
+                    @else if(isPastBookingDate()){
+                    <div class="text-danger small mt-1">Booking date cannot be in the past.</div>
+                    }
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Address <span>*</span></label>
+                    <input class="form-control" placeholder="Enter service address" formControlName="address">
+
+                    @if(isInvalid('address')){
+                    <div class="text-danger small mt-1">Address is required.</div>
+                    }
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Notes</label>
+                    <textarea class="form-control" rows="4" placeholder="Add notes for provider" formControlName="notes"></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-outline-secondary" (click)="backToProviders()" [disabled]="submitting()">
+                    Cancel
+                </button>
+
+                <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+                    @if(submitting()){
+                    <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                    }
+                    Book Service
+                </button>
+            </div>
+        </form>
+    </div>
+    }
+
+</section>

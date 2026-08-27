@@ -20,6 +20,22 @@
 
         @for (menu of menus; track menu.id) {
 
+        @if (isLogout(menu)) {
+
+        <button type="button" class="sidebar-link sidebar-action logout-link" (click)="logout()">
+
+            <i [class]="menu.icon"></i>
+
+            @if (!sidebarCollapsed()) {
+
+            <span>{{ menu.title }}</span>
+
+            }
+
+        </button>
+
+        } @else {
+
         <a class="sidebar-link" [routerLink]="menu.route" routerLinkActive="active"
             [routerLinkActiveOptions]="{ exact: true }">
 
@@ -32,6 +48,8 @@
             }
 
         </a>
+
+        }
 
         }
 

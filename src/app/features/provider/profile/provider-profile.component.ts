@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { finalize } from 'rxjs';
 
 import { ProviderProfileDto, ProviderProfileUpdateDto } from '../../../core/models/provider-profile.model';
 import { ProviderProfileService } from '../../../core/services/provider-profile.service';
@@ -45,27 +46,23 @@ export class ProviderProfileComponent implements OnInit {
         this.loadProfile();
     }
 
-    protected loadProfile(): void {
+    protected loadProfile(forceRefresh = false): void {
         this.loading.set(true);
 
-        this.providerProfileService.getProfile().subscribe({
+        this.providerProfileService.getProfile({ forceRefresh }).pipe(
+            finalize(() => this.loading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.profile.set(response.data);
                     this.patchForm(response.data);
+                    this.providerProfileService.notifyProfileUpdated(response.data);
                     return;
                 }
 
                 this.toastService.error(response.message);
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to load provider profile.'
-                );
-            },
-            complete: () => {
-                this.loading.set(false);
-            }
+            error: () => { }
         });
     }
 
@@ -108,25 +105,20 @@ export class ProviderProfileComponent implements OnInit {
 
         this.saving.set(true);
 
-        this.providerProfileService.updateProfile(payload).subscribe({
+        this.providerProfileService.updateProfile(payload).pipe(
+            finalize(() => this.saving.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.toastService.success(response.message);
                     this.editMode.set(false);
-                    this.loadProfile();
+                    this.loadProfile(true);
                     return;
                 }
 
                 this.toastService.error(response.message);
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to update provider profile.'
-                );
-            },
-            complete: () => {
-                this.saving.set(false);
-            }
+            error: () => { }
         });
     }
 

@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
+import { finalize } from 'rxjs';
 
 import { PagedResult } from '../../../core/models/api-response.model';
 import { ProviderReviewsReceivedDto, ReviewListDto, ReviewListQuery } from '../../../core/models/review.model';
@@ -62,7 +63,9 @@ export class ProviderReviewsComponent implements OnInit {
             rating: this.rating()
         };
 
-        this.reviewService.getReceivedReviews(query).subscribe({
+        this.reviewService.getReceivedReviews(query).pipe(
+            finalize(() => this.loading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.cards.set(this.buildCards(response.data));
@@ -72,14 +75,7 @@ export class ProviderReviewsComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to load reviews.'
-                );
-            },
-            complete: () => {
-                this.loading.set(false);
-            }
+            error: () => { }
         });
     }
 

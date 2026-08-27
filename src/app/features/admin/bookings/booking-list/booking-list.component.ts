@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 
 import { PagedResult } from '../../../../core/models/api-response.model';
 import { BookingListDto, BookingListQuery } from '../../../../core/models/booking.model';
@@ -62,7 +63,9 @@ export class BookingListComponent implements OnInit {
             status: this.status()
         };
 
-        this.bookingService.getBookings(query).subscribe({
+        this.bookingService.getBookings(query).pipe(
+            finalize(() => this.loading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.applyPagedResult(response.data);
@@ -71,10 +74,7 @@ export class BookingListComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: () => { },
-            complete: () => {
-                this.loading.set(false);
-            }
+            error: () => { }
         });
     }
 

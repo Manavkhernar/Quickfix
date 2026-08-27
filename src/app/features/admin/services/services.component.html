@@ -24,7 +24,8 @@
 
                 <div class="col-xl-3 col-md-6">
                     <label class="form-label">Base Price <span>*</span></label>
-                    <input type="number" min="0" class="form-control" placeholder="Enter base price" formControlName="basePrice" />
+                    <input type="number" min="0" class="form-control" placeholder="Enter base price"
+                        formControlName="basePrice" />
                 </div>
 
                 <div class="col-xl-3 col-md-6">
@@ -37,7 +38,8 @@
 
                 <div class="col-12">
                     <label class="form-label">Description</label>
-                    <textarea class="form-control" rows="4" placeholder="Enter service description" formControlName="description"></textarea>
+                    <textarea class="form-control" rows="4" placeholder="Enter service description"
+                        formControlName="description"></textarea>
                 </div>
 
             </div>
@@ -79,12 +81,8 @@
                 </select>
 
                 <div class="search-box">
-                    <input
-                        class="form-control"
-                        placeholder="Search..."
-                        [value]="searchText()"
-                        (input)="onSearchInput($event)"
-                        (keydown)="onSearchKeydown($event)" />
+                    <input class="form-control" placeholder="Search..." [value]="searchText()"
+                        (input)="onSearchInput($event)" (keydown)="onSearchKeydown($event)" />
 
                     <button type="button" class="btn btn-outline-secondary" (click)="onSearch()">
                         <i class="bi bi-search"></i>
@@ -100,16 +98,14 @@
 
         </div>
 
-        <app-data-table
-            [loading]="loading()"
-            [hasData]="services().length > 0"
-            emptyTitle="No records found"
+        <app-data-table [loading]="loading()" [hasData]="services().length > 0" emptyTitle="No records found"
             emptyMessage="">
 
             <table class="table align-middle mb-0">
 
                 <thead>
                     <tr>
+                        <th>SN</th>
                         <th>
                             <button type="button" class="sort-button" (click)="changeSort('serviceName')">
                                 Service
@@ -139,8 +135,9 @@
                 </thead>
 
                 <tbody>
-                    @for(service of services(); track service.serviceId){
+                    @for(service of services(); track service.serviceId; let index = $index){
                     <tr>
+                        <td>{{ rowNumber(index) }}</td>
                         <td>
                             <div class="fw-semibold">{{ service.serviceName }}</div>
                             <div class="text-muted small">{{ service.description || 'No description' }}</div>
@@ -154,13 +151,16 @@
                         </td>
                         <td>
                             <div class="action-buttons">
-                                <button type="button" class="btn btn-sm btn-outline-primary" (click)="editService(service)">
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                    (click)="editService(service)">
                                     <i class="bi bi-pencil"></i>
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-warning" (click)="toggleStatus(service)">
+                                <button type="button" class="btn btn-sm btn-outline-warning"
+                                    (click)="toggleStatus(service)">
                                     <i [class]="service.isActive ? 'bi bi-pause-circle' : 'bi bi-play-circle'"></i>
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteService(service)">
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                    (click)="deleteService(service)">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </div>
@@ -174,12 +174,8 @@
         </app-data-table>
 
         <div class="pagination-row">
-            <app-pagination
-                [currentPage]="currentPage()"
-                [pageSize]="pageSize()"
-                [totalRecords]="totalRecords()"
-                (pageChange)="onPageChange($event)"
-                (pageSizeChange)="onPageSizeChange($event)">
+            <app-pagination [currentPage]="currentPage()" [pageSize]="pageSize()" [totalRecords]="totalRecords()"
+                (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)">
             </app-pagination>
         </div>
 

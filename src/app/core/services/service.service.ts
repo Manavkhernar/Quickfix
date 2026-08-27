@@ -16,19 +16,21 @@ export class ServiceService {
         private readonly http: HttpClient
     ) { }
 
+    getActiveServices(query: ServiceListQuery): Observable<ApiResponse<PagedResult<ServiceListDto>>> {
+        return this.http.get<ApiResponse<PagedResult<ServiceListDto>>>(
+            `${environment.apiUrl}${ApiEndpoints.SERVICES.ACTIVE}`,
+            { params: this.buildListParams(query) }
+        );
+    }
+
+    getServiceById(id: number): Observable<ApiResponse<ServiceDto>> {
+        return this.http.get<ApiResponse<ServiceDto>>(
+            `${environment.apiUrl}${ApiEndpoints.SERVICES.GET_BY_ID(id)}`
+        );
+    }
+
     getAdminServices(query: ServiceListQuery): Observable<ApiResponse<PagedResult<ServiceListDto>>> {
-        let params = new HttpParams()
-            .set('PageNumber', query.pageNumber)
-            .set('PageSize', query.pageSize)
-            .set('IsDescending', Boolean(query.isDescending));
-
-        if (query.search?.trim()) {
-            params = params.set('Search', query.search.trim());
-        }
-
-        if (query.sortBy) {
-            params = params.set('SortBy', query.sortBy);
-        }
+        let params = this.buildListParams(query);
 
         if (query.isActive !== null && query.isActive !== undefined) {
             params = params.set('IsActive', query.isActive);
@@ -72,5 +74,22 @@ export class ServiceService {
             `${environment.apiUrl}${ApiEndpoints.SERVICES.DEACTIVATE(id)}`,
             {}
         );
+    }
+
+    private buildListParams(query: ServiceListQuery): HttpParams {
+        let params = new HttpParams()
+            .set('PageNumber', query.pageNumber)
+            .set('PageSize', query.pageSize)
+            .set('IsDescending', Boolean(query.isDescending));
+
+        if (query.search?.trim()) {
+            params = params.set('Search', query.search.trim());
+        }
+
+        if (query.sortBy) {
+            params = params.set('SortBy', query.sortBy);
+        }
+
+        return params;
     }
 }

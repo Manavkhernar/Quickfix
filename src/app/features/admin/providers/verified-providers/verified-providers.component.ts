@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 
 import { PagedResult } from '../../../../core/models/api-response.model';
 import { ProviderListDto, ProviderListQuery } from '../../../../core/models/provider.model';
@@ -53,7 +54,9 @@ export class VerifiedProvidersComponent implements OnInit {
             isDescending: this.sortDirection() === 'desc'
         };
 
-        this.providerService.getVerifiedProviders(query).subscribe({
+        this.providerService.getVerifiedProviders(query).pipe(
+            finalize(() => this.loading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.applyPagedResult(response.data);
@@ -62,19 +65,16 @@ export class VerifiedProvidersComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to load verified providers.'
-                );
-            },
-            complete: () => {
-                this.loading.set(false);
-            }
+            error: () => { }
         });
     }
 
     protected onSearchInput(event: Event): void {
         this.search.set((event.target as HTMLInputElement).value);
+    }
+
+    protected rowNumber(index: number): number {
+        return ((this.currentPage() - 1) * this.pageSize()) + index + 1;
     }
 
     protected onSearch(): void {

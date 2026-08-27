@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Observable } from 'rxjs';
+import { finalize, Observable } from 'rxjs';
 
 import { ApiResponse } from '../../../../core/models/api-response.model';
 import { ProviderBookingDetailsDto } from '../../../../core/models/provider-booking.model';
@@ -52,7 +52,9 @@ export class BookingDetailsComponent implements OnInit {
     protected loadBookingDetails(): void {
         this.loading.set(true);
 
-        this.providerBookingService.getBookingDetails(this.bookingId).subscribe({
+        this.providerBookingService.getBookingDetails(this.bookingId).pipe(
+            finalize(() => this.loading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.booking.set(response.data);
@@ -61,12 +63,7 @@ export class BookingDetailsComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: (error) => {
-                this.toastService.error(error.error?.message || 'Unable to load booking details.');
-            },
-            complete: () => {
-                this.loading.set(false);
-            }
+            error: () => { }
         });
     }
 
@@ -80,8 +77,7 @@ export class BookingDetailsComponent implements OnInit {
         }
 
         this.runAction(
-            this.providerBookingService.acceptBooking(this.bookingId),
-            'Unable to accept booking.'
+            this.providerBookingService.acceptBooking(this.bookingId)
         );
     }
 
@@ -91,8 +87,7 @@ export class BookingDetailsComponent implements OnInit {
         }
 
         this.runAction(
-            this.providerBookingService.startWork(this.bookingId),
-            'Unable to start work.'
+            this.providerBookingService.startWork(this.bookingId)
         );
     }
 
@@ -102,8 +97,7 @@ export class BookingDetailsComponent implements OnInit {
         }
 
         this.runAction(
-            this.providerBookingService.completeWork(this.bookingId),
-            'Unable to complete work.'
+            this.providerBookingService.completeWork(this.bookingId)
         );
     }
 
@@ -136,7 +130,9 @@ export class BookingDetailsComponent implements OnInit {
 
         this.rejectProcessing.set(true);
 
-        this.providerBookingService.rejectBooking(this.bookingId, { reason }).subscribe({
+        this.providerBookingService.rejectBooking(this.bookingId, { reason }).pipe(
+            finalize(() => this.rejectProcessing.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.toastService.success(response.message);
@@ -146,12 +142,8 @@ export class BookingDetailsComponent implements OnInit {
                 }
 
                 this.toastService.error(response.message);
-                this.rejectProcessing.set(false);
             },
-            error: (error) => {
-                this.toastService.error(error.error?.message || 'Unable to reject booking.');
-                this.rejectProcessing.set(false);
-            }
+            error: () => { }
         });
     }
 
@@ -195,10 +187,12 @@ export class BookingDetailsComponent implements OnInit {
         }
     }
 
-    private runAction(actionRequest: Observable<ApiResponse<string>>, errorMessage: string): void {
+    private runAction(actionRequest: Observable<ApiResponse<string>>): void {
         this.actionProcessing.set(true);
 
-        actionRequest.subscribe({
+        actionRequest.pipe(
+            finalize(() => this.actionProcessing.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.toastService.success(response.message);
@@ -208,12 +202,7 @@ export class BookingDetailsComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: (error) => {
-                this.toastService.error(error.error?.message || errorMessage);
-            },
-            complete: () => {
-                this.actionProcessing.set(false);
-            }
+            error: () => { }
         });
     }
 

@@ -23,6 +23,16 @@ export const SIDEBAR_MENUS: SidebarMenu[] = [
     },
 
     {
+        id: 'admin-notifications',
+        title: 'Notifications',
+        icon: 'bi bi-bell',
+        route: '/admin/notifications',
+        roles: [
+            AppConstants.ROLES.ADMIN
+        ]
+    },
+
+    {
         id: 'providers',
         title: 'Providers',
         icon: 'bi bi-person-workspace',
@@ -73,10 +83,90 @@ export const SIDEBAR_MENUS: SidebarMenu[] = [
     },
 
     {
-        id: 'profile',
+        id: 'admin-logout',
+        title: 'Logout',
+        icon: 'bi bi-box-arrow-right',
+        action: 'logout',
+        roles: [
+            AppConstants.ROLES.ADMIN
+        ]
+    },
+
+    {
+        id: 'customer-dashboard',
+        title: 'Dashboard',
+        icon: 'bi bi-speedometer2',
+        route: '/customer/dashboard',
+        roles: [
+            AppConstants.ROLES.CUSTOMER
+        ]
+    },
+
+    {
+        id: 'customer-services',
+        title: 'Browse Services',
+        icon: 'bi bi-tools',
+        route: '/customer/services',
+        roles: [
+            AppConstants.ROLES.CUSTOMER
+        ]
+    },
+
+    {
+        id: 'customer-my-bookings',
+        title: 'My Bookings',
+        icon: 'bi bi-calendar-check',
+        route: '/customer/my-bookings',
+        roles: [
+            AppConstants.ROLES.CUSTOMER
+        ]
+    },
+
+    {
+        id: 'customer-payments',
+        title: 'Payments',
+        icon: 'bi bi-credit-card',
+        route: '/customer/payments',
+        roles: [
+            AppConstants.ROLES.CUSTOMER
+        ]
+    },
+
+    {
+        id: 'customer-reviews',
+        title: 'My Reviews',
+        icon: 'bi bi-star',
+        route: '/customer/my-reviews',
+        roles: [
+            AppConstants.ROLES.CUSTOMER
+        ]
+    },
+
+    {
+        id: 'customer-notifications',
+        title: 'Notifications',
+        icon: 'bi bi-bell',
+        route: '/customer/notifications',
+        roles: [
+            AppConstants.ROLES.CUSTOMER
+        ]
+    },
+
+    {
+        id: 'customer-profile',
         title: 'Profile',
         icon: 'bi bi-person-circle',
-        route: '/profile',
+        route: '/customer/profile',
+        roles: [
+            AppConstants.ROLES.CUSTOMER
+        ]
+    },
+
+    {
+        id: 'customer-logout',
+        title: 'Logout',
+        icon: 'bi bi-box-arrow-right',
+        action: 'logout',
         roles: [
             AppConstants.ROLES.CUSTOMER
         ]
@@ -147,6 +237,16 @@ export const SIDEBAR_MENUS: SidebarMenu[] = [
         title: 'Profile',
         icon: 'bi bi-person-circle',
         route: '/provider/profile',
+        roles: [
+            AppConstants.ROLES.SERVICE_PROVIDER
+        ]
+    },
+
+    {
+        id: 'provider-logout',
+        title: 'Logout',
+        icon: 'bi bi-box-arrow-right',
+        action: 'logout',
         roles: [
             AppConstants.ROLES.SERVICE_PROVIDER
         ]

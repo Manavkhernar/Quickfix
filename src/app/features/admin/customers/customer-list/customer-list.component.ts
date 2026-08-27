@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 
 import { PagedResult } from '../../../../core/models/api-response.model';
 import { CustomerDto, CustomerListQuery } from '../../../../core/models/customer.model';
@@ -55,7 +56,9 @@ export class CustomerListComponent implements OnInit {
             isActive: this.isActive()
         };
 
-        this.customerService.getCustomers(query).subscribe({
+        this.customerService.getCustomers(query).pipe(
+            finalize(() => this.loading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.applyPagedResult(response.data);
@@ -64,14 +67,7 @@ export class CustomerListComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to load customers.'
-                );
-            },
-            complete: () => {
-                this.loading.set(false);
-            }
+            error: () => { }
         });
     }
 
@@ -147,7 +143,7 @@ export class CustomerListComponent implements OnInit {
 
         this.customerService.activateCustomer(customer.userId).subscribe({
             next: (response) => this.handleActionResponse(response.success, response.message),
-            error: (error) => this.toastService.error(error.error?.message || 'Unable to activate customer.')
+            error: () => { }
         });
     }
 
@@ -158,7 +154,7 @@ export class CustomerListComponent implements OnInit {
 
         this.customerService.deactivateCustomer(customer.userId).subscribe({
             next: (response) => this.handleActionResponse(response.success, response.message),
-            error: (error) => this.toastService.error(error.error?.message || 'Unable to deactivate customer.')
+            error: () => { }
         });
     }
 

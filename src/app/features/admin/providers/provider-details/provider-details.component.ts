@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs';
 
 import { ProviderDto } from '../../../../core/models/provider.model';
 import { ProviderService } from '../../../../core/services/provider.service';
@@ -44,7 +45,9 @@ export class ProviderDetailsComponent implements OnInit {
     protected loadProviderDetails(): void {
         this.loading.set(true);
 
-        this.providerService.getProviderDetails(this.providerId).subscribe({
+        this.providerService.getProviderDetails(this.providerId).pipe(
+            finalize(() => this.loading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.provider.set(response.data);
@@ -53,14 +56,7 @@ export class ProviderDetailsComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to load provider details.'
-                );
-            },
-            complete: () => {
-                this.loading.set(false);
-            }
+            error: () => { }
         });
     }
 
@@ -73,14 +69,11 @@ export class ProviderDetailsComponent implements OnInit {
 
         this.actionLoading.set(true);
 
-        this.providerService.approveProvider(provider.userId).subscribe({
+        this.providerService.approveProvider(provider.userId).pipe(
+            finalize(() => this.actionLoading.set(false))
+        ).subscribe({
             next: (response) => this.handleActionResponse(response.success, response.message),
-            error: (error) => {
-                this.toastService.error(error.error?.message || 'Unable to approve provider.');
-            },
-            complete: () => {
-                this.actionLoading.set(false);
-            }
+            error: () => { }
         });
     }
 
@@ -93,14 +86,11 @@ export class ProviderDetailsComponent implements OnInit {
 
         this.actionLoading.set(true);
 
-        this.providerService.rejectProvider(provider.userId).subscribe({
+        this.providerService.rejectProvider(provider.userId).pipe(
+            finalize(() => this.actionLoading.set(false))
+        ).subscribe({
             next: (response) => this.handleActionResponse(response.success, response.message),
-            error: (error) => {
-                this.toastService.error(error.error?.message || 'Unable to reject provider.');
-            },
-            complete: () => {
-                this.actionLoading.set(false);
-            }
+            error: () => { }
         });
     }
 

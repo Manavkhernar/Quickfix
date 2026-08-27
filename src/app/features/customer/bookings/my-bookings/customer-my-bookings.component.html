@@ -1,0 +1,142 @@
+<section class="customer-bookings-page">
+
+    <div class="module-panel">
+
+        <div class="panel-title">
+            My Bookings
+        </div>
+
+        <div class="list-toolbar">
+            <div class="toolbar-right">
+                <select class="form-select status-filter" [value]="status() ?? ''" (change)="onStatusChange($event)">
+                    <option value="">All Status</option>
+                    @for(option of statusOptions; track option){
+                    <option [value]="option">{{ option }}</option>
+                    }
+                </select>
+
+                <div class="search-box">
+                    <input
+                        class="form-control"
+                        placeholder="Search..."
+                        [value]="search()"
+                        (input)="onSearchInput($event)"
+                        (keydown)="onSearchKeydown($event)" />
+
+                    <button type="button" class="btn btn-outline-secondary" (click)="onSearch()" title="Search">
+                        <i class="bi bi-search"></i>
+                    </button>
+
+                    @if(search()){
+                    <button type="button" class="btn btn-outline-secondary" (click)="clearSearch()" title="Clear search">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <app-data-table
+            [loading]="loading()"
+            [hasData]="bookings().length > 0"
+            emptyTitle="No bookings found."
+            emptyMessage="">
+
+            <table class="table align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>SN</th>
+                        <th>Booking ID</th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('ServiceName')">
+                                Service
+                                <i [class]="sortIcon('ServiceName')"></i>
+                            </button>
+                        </th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('ProviderName')">
+                                Provider
+                                <i [class]="sortIcon('ProviderName')"></i>
+                            </button>
+                        </th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('BookingDate')">
+                                Booking Date
+                                <i [class]="sortIcon('BookingDate')"></i>
+                            </button>
+                        </th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('Amount')">
+                                Amount
+                                <i [class]="sortIcon('Amount')"></i>
+                            </button>
+                        </th>
+                        <th>
+                            <button type="button" class="sort-button" (click)="changeSort('Status')">
+                                Status
+                                <i [class]="sortIcon('Status')"></i>
+                            </button>
+                        </th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for(booking of bookings(); track booking.bookingId; let index = $index){
+                    <tr>
+                        <td>{{ rowNumber(index) }}</td>
+                        <td>{{ booking.bookingId }}</td>
+                        <td>{{ booking.serviceName || '-' }}</td>
+                        <td>{{ booking.providerName || '-' }}</td>
+                        <td>{{ booking.bookingDate | date:'dd-MMM-yyyy, hh:mm a' }}</td>
+                        <td>{{ booking.amount | currency:'INR':'symbol':'1.0-0' }}</td>
+                        <td>
+                            <span class="badge" [ngClass]="statusBadgeClass(booking.status)">
+                                {{ booking.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button" class="btn btn-sm btn-outline-primary" (click)="viewBooking(booking)" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+
+                                @if(canCancel(booking)){
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-danger"
+                                    [disabled]="actionLoadingId() === booking.bookingId"
+                                    (click)="cancelBooking(booking)"
+                                    title="Cancel Booking">
+                                    @if(actionLoadingId() === booking.bookingId){
+                                    <span class="spinner-border spinner-border-sm"></span>
+                                    }
+                                    @else {
+                                    <i class="bi bi-x-circle"></i>
+                                    }
+                                </button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </app-data-table>
+
+        <div class="pagination-row">
+            <app-pagination
+                [currentPage]="currentPage()"
+                [pageSize]="pageSize()"
+                [totalRecords]="totalRecords()"
+                (pageChange)="onPageChange($event)"
+                (pageSizeChange)="onPageSizeChange($event)">
+            </app-pagination>
+        </div>
+
+    </div>
+
+</section>

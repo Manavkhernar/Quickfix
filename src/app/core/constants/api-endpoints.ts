@@ -12,6 +12,7 @@ export const ApiEndpoints = {
     SERVICES: {
         BASE: '/Service',
         GET_ALL: '/Service/list',
+        ACTIVE: '/Service/active',
         ADMIN_LIST: '/Service/admin-list',
         GET_BY_ID: (id: number) => `/Service/details/${id}`,
         CREATE: '/Service',
@@ -24,6 +25,7 @@ export const ApiEndpoints = {
     PROVIDERS: {
         PENDING: '/Provider/pending',
         VERIFIED: '/Provider/verified',
+        BY_SERVICE: (serviceId: number) => `/Provider/by-service/${serviceId}`,
         DETAILS: (id: number) => `/Provider/${id}`,
         APPROVE: (id: number) => `/Provider/approve/${id}`,
         REJECT: (id: number) => `/Provider/reject/${id}`
@@ -37,7 +39,10 @@ export const ApiEndpoints = {
     },
 
     BOOKINGS: {
+        CREATE: '/Booking',
         LIST: '/Booking/list',
+        MY_BOOKINGS: '/Booking/my-bookings',
+        CANCEL: (id: number) => `/Booking/${id}`,
         DETAILS: (id: number) => `/Booking/${id}`
     },
 
@@ -65,6 +70,7 @@ export const ApiEndpoints = {
         RECEIVED: '/Review/received',
         CREATE: '/Review',
         MY: '/Review/my-reviews',
+        BY_BOOKING: (bookingId: number) => `/Review/booking/${bookingId}`,
         PROVIDER: (providerId: number) => `/Review/provider/${providerId}`,
         DETAILS: (id: number) => `/Review/${id}`,
         DELETE: (id: number) => `/Review/${id}`
@@ -78,8 +84,16 @@ export const ApiEndpoints = {
         SUMMARY: '/ProviderDashboard'
     },
 
+    CUSTOMER_DASHBOARD: {
+        SUMMARY: '/CustomerDashboard'
+    },
+
     PROVIDER_PROFILE: {
         BASE: '/ProviderProfile'
+    },
+
+    CUSTOMER_PROFILE: {
+        BASE: '/CustomerProfile'
     },
 
     PROVIDER_EARNINGS: {

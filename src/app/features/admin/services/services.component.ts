@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { finalize } from 'rxjs';
 
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
@@ -69,7 +70,9 @@ export class ServicesComponent implements OnInit {
             isActive: this.isActiveFilter()
         };
 
-        this.serviceService.getAdminServices(query).subscribe({
+        this.serviceService.getAdminServices(query).pipe(
+            finalize(() => this.loading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.applyPagedResult(response.data);
@@ -78,17 +81,13 @@ export class ServicesComponent implements OnInit {
                     this.toastService.error(response.message);
                 }
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to load services.'
-                );
-            },
-            complete: () => {
-                this.loading.set(false);
-            }
+            error: () => { }
         });
     }
 
+    protected rowNumber(index: number): number {
+        return ((this.currentPage() - 1) * this.pageSize()) + index + 1;
+    }
     protected onSearch(): void {
         this.currentPage.set(1);
         this.loadServices();
@@ -208,7 +207,9 @@ export class ServicesComponent implements OnInit {
             ? this.serviceService.updateService(model)
             : this.serviceService.createService(model);
 
-        request.subscribe({
+        request.pipe(
+            finalize(() => this.saving.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.toastService.success(response.message);
@@ -219,14 +220,7 @@ export class ServicesComponent implements OnInit {
                     this.toastService.error(response.message);
                 }
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to save service.'
-                );
-            },
-            complete: () => {
-                this.saving.set(false);
-            }
+            error: () => { }
         });
     }
 
@@ -237,7 +231,7 @@ export class ServicesComponent implements OnInit {
 
         this.serviceService.deleteService(service.serviceId).subscribe({
             next: (response) => this.handleActionResponse(response.success, response.message),
-            error: (error) => this.toastService.error(error.error?.message || 'Unable to delete service.')
+            error: () => { }
         });
     }
 
@@ -248,7 +242,7 @@ export class ServicesComponent implements OnInit {
 
         request.subscribe({
             next: (response) => this.handleActionResponse(response.success, response.message),
-            error: (error) => this.toastService.error(error.error?.message || 'Unable to update service status.')
+            error: () => { }
         });
     }
 

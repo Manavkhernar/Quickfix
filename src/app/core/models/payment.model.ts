@@ -5,6 +5,7 @@ export interface PaymentListDto {
     bookingId: number;
     customerName: string;
     providerName: string;
+    serviceName: string;
     amount: number;
     paymentMethod: string;
     paymentStatus: string;
@@ -22,6 +23,12 @@ export interface PaymentDetailsDto {
     paymentStatus: string;
     transactionId?: string | null;
     paymentDate: string;
+}
+
+export interface PaymentCreateDto {
+    bookingId: number;
+    paymentMethod: string;
+    transectionId: string;
 }
 
 export interface PaymentListQuery extends PaginationParams {

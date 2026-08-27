@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs';
 
 import { CustomerDto } from '../../../../core/models/customer.model';
 import { CustomerService } from '../../../../core/services/customer.service';
@@ -44,7 +45,9 @@ export class CustomerDetailsComponent implements OnInit {
     protected loadCustomerDetails(): void {
         this.loading.set(true);
 
-        this.customerService.getCustomerDetails(this.customerId).subscribe({
+        this.customerService.getCustomerDetails(this.customerId).pipe(
+            finalize(() => this.loading.set(false))
+        ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.customer.set(response.data);
@@ -53,14 +56,7 @@ export class CustomerDetailsComponent implements OnInit {
 
                 this.toastService.error(response.message);
             },
-            error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Unable to load customer details.'
-                );
-            },
-            complete: () => {
-                this.loading.set(false);
-            }
+            error: () => { }
         });
     }
 
@@ -73,14 +69,11 @@ export class CustomerDetailsComponent implements OnInit {
 
         this.actionLoading.set(true);
 
-        this.customerService.activateCustomer(customer.userId).subscribe({
+        this.customerService.activateCustomer(customer.userId).pipe(
+            finalize(() => this.actionLoading.set(false))
+        ).subscribe({
             next: (response) => this.handleActionResponse(response.success, response.message),
-            error: (error) => {
-                this.toastService.error(error.error?.message || 'Unable to activate customer.');
-            },
-            complete: () => {
-                this.actionLoading.set(false);
-            }
+            error: () => { }
         });
     }
 
@@ -93,14 +86,11 @@ export class CustomerDetailsComponent implements OnInit {
 
         this.actionLoading.set(true);
 
-        this.customerService.deactivateCustomer(customer.userId).subscribe({
+        this.customerService.deactivateCustomer(customer.userId).pipe(
+            finalize(() => this.actionLoading.set(false))
+        ).subscribe({
             next: (response) => this.handleActionResponse(response.success, response.message),
-            error: (error) => {
-                this.toastService.error(error.error?.message || 'Unable to deactivate customer.');
-            },
-            complete: () => {
-                this.actionLoading.set(false);
-            }
+            error: () => { }
         });
     }
 
