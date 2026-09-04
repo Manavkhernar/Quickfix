@@ -10,17 +10,11 @@ import { AppAssets } from '../../../core/constants/app-assets';
 import { AppConstants } from '../../../core/constants/app.constants';
 import { ApiResponse } from '../../../core/models/api-response.model';
 import { RegisterDto } from '../../../core/models/auth.model';
+import { ServiceListDto } from '../../../core/models/service.model';
 import { AuthService } from '../../../core/services/auth.service';
+import { PostalService } from '../../../core/services/postal.service';
+import { ServiceService } from '../../../core/services/service.service';
 import { ToastService } from '../../../core/services/toast.service';
-
-interface ServiceListDto {
-    serviceId: number;
-    serviceName: string;
-    category: string;
-    basePrice: number;
-    description?: string | null;
-    isActive: boolean;
-}
 
 const passwordsMatchValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
     const password = control.get('password')?.value as string | null;
@@ -49,6 +43,7 @@ export class RegisterComponent implements OnInit {
 
     private readonly fb = inject(FormBuilder);
     private readonly http = inject(HttpClient);
+    private readonly postalService = inject(PostalService);
 
     protected readonly assets = AppAssets;
     protected readonly constants = AppConstants;
@@ -57,9 +52,13 @@ export class RegisterComponent implements OnInit {
     protected readonly showConfirmPassword = signal(false);
     protected readonly isSubmitting = signal(false);
     protected readonly isLoadingServices = signal(false);
+    protected readonly isLoadingBaseAmount = signal(false);
+    protected readonly isLoadingPincode = signal(false);
     protected readonly isOtherService = signal(false);
     protected readonly imagePreview = signal<string | null>(null);
     protected readonly activeServices = signal<ServiceListDto[]>([]);
+    protected readonly basedAmount = signal<number | null>(null);
+    protected readonly areas = signal<string[]>([]);
 
     private readonly servicesLoaded = signal(false);
 
@@ -67,10 +66,15 @@ export class RegisterComponent implements OnInit {
         fullName: ['', [Validators.required]],
         email: ['', [Validators.required, Validators.email]],
         phone: ['', [Validators.required]],
+        pincode: [null as number | null, [Validators.required, Validators.pattern('^[1-9][0-9]{5}$')]],
+        area: ['', [Validators.required]],
+        city: ['', [Validators.required]],
+        state: ['', [Validators.required]],
+        country: ['', [Validators.required]],
+        address: ['', [Validators.required]],
         password: ['', [Validators.required, Validators.minLength(6)]],
         confirmPassword: ['', [Validators.required]],
         roleName: [AppConstants.ROLES.CUSTOMER as string, [Validators.required]],
-        address: ['', [Validators.required]],
         experience: [null as number | null],
         serviceId: [null as number | null],
         serviceType: [null as string | null],
@@ -84,17 +88,20 @@ export class RegisterComponent implements OnInit {
 
     constructor(
         private readonly authService: AuthService,
+        private readonly serviceService: ServiceService,
         private readonly router: Router,
         private readonly toastService: ToastService
     ) { }
 
     ngOnInit(): void {
         this.applyRoleValidators();
+        this.loadServices();
     }
 
     protected selectRole(roleName: string): void {
         this.selectedRole.set(roleName);
         this.isOtherService.set(false);
+        this.basedAmount.set(null);
 
         this.registerForm.patchValue({
             roleName,
@@ -172,10 +179,17 @@ export class RegisterComponent implements OnInit {
         }, { emitEvent: false });
 
         this.applyRoleValidators();
+
+        if (serviceId) {
+            this.loadServiceAmount(serviceId);
+        } else {
+            this.basedAmount.set(null);
+        }
     }
 
     protected useExistingService(): void {
         this.isOtherService.set(false);
+        this.basedAmount.set(null);
 
         this.registerForm.patchValue({
             serviceId: null,
@@ -185,6 +199,90 @@ export class RegisterComponent implements OnInit {
 
         this.applyRoleValidators();
         this.loadServices();
+    }
+
+    protected checkCustomServiceName(): void {
+        const rawName = this.registerForm.controls.customServiceName.value?.trim();
+        if (!rawName) {
+            return;
+        }
+
+        this.serviceService.getAllServices().subscribe({
+            next: (response) => {
+                if (response.success && response.data) {
+                    const exists = response.data.some(
+                        s => s.serviceName.trim().toLowerCase() === rawName.toLowerCase()
+                    );
+                    if (exists) {
+                        this.toastService.error('Service already exists');
+                        this.registerForm.controls.customServiceName.setValue(null);
+                    }
+                }
+            },
+            error: () => { }
+        });
+    }
+
+    protected onPincodeInput(event: Event): void {
+        const input = event.target as HTMLInputElement;
+        const rawValue = input.value?.trim() ?? '';
+
+        if (rawValue.length === 6 && /^[1-9][0-9]{5}$/.test(rawValue)) {
+            this.isLoadingPincode.set(true);
+            this.postalService.lookupPincode(rawValue).subscribe({
+                next: (responses) => {
+                    const result = responses?.[0];
+                    if (result && result.Status === 'Success' && result.PostOffice && result.PostOffice.length > 0) {
+                        const uniqueAreas = Array.from(
+                            new Set(result.PostOffice.map(po => po.Name).filter((name): name is string => Boolean(name)))
+                        ).sort();
+
+                        this.areas.set(uniqueAreas);
+                        const firstPo = result.PostOffice[0];
+
+                        this.registerForm.patchValue({
+                            city: firstPo.District || '',
+                            state: firstPo.State || '',
+                            country: firstPo.Country || 'India',
+                            area: uniqueAreas.length === 1 ? uniqueAreas[0] : (this.registerForm.controls.area.value || '')
+                        });
+
+                        this.toastService.success('PIN code details fetched successfully.');
+                    } else {
+                        this.areas.set([]);
+                        this.registerForm.patchValue({
+                            area: '',
+                            city: '',
+                            state: '',
+                            country: ''
+                        });
+                        this.toastService.error(result?.Message || 'Invalid PIN code or no records found.');
+                    }
+                },
+                error: () => {
+                    this.areas.set([]);
+                    this.registerForm.patchValue({
+                        area: '',
+                        city: '',
+                        state: '',
+                        country: ''
+                    });
+                    this.toastService.error('Failed to lookup PIN code details.');
+                    this.isLoadingPincode.set(false);
+                },
+                complete: () => {
+                    this.isLoadingPincode.set(false);
+                }
+            });
+        } else if (rawValue.length < 6) {
+            this.areas.set([]);
+            this.registerForm.patchValue({
+                area: '',
+                city: '',
+                state: '',
+                country: ''
+            });
+        }
     }
 
     protected onSubmit(): void {
@@ -205,6 +303,11 @@ export class RegisterComponent implements OnInit {
             confirmPassword: rawValue.confirmPassword ?? '',
             roleName: rawValue.roleName ?? AppConstants.ROLES.CUSTOMER,
             address: rawValue.address?.trim() ?? '',
+            pincode: rawValue.pincode ? Number(rawValue.pincode) : null,
+            area: rawValue.area?.trim() || null,
+            city: rawValue.city?.trim() || null,
+            state: rawValue.state?.trim() || null,
+            country: rawValue.country?.trim() || null,
             experience: isProvider ? rawValue.experience : null,
             serviceId: isProvider && !isOther ? rawValue.serviceId : null,
             serviceType: isProvider ? (isOther ? AppConstants.OTHER_SERVICE : 'Existing') : null,
@@ -214,8 +317,41 @@ export class RegisterComponent implements OnInit {
             profileImage: rawValue.profileImage ?? null
         };
 
-        this.isSubmitting.set(true);
+        if (isProvider && isOther) {
+            const customName = rawValue.customServiceName?.trim();
+            if (!customName) {
+                return;
+            }
 
+            this.isSubmitting.set(true);
+            this.serviceService.getAllServices().subscribe({
+                next: (response) => {
+                    if (response.success && response.data) {
+                        const exists = response.data.some(
+                            s => s.serviceName.trim().toLowerCase() === customName.toLowerCase()
+                        );
+                        if (exists) {
+                            this.toastService.error('Service already exists');
+                            this.registerForm.controls.customServiceName.setValue(null);
+                            this.isSubmitting.set(false);
+                            return;
+                        }
+                    }
+
+                    this.proceedRegistration(payload);
+                },
+                error: () => {
+                    this.proceedRegistration(payload);
+                }
+            });
+            return;
+        }
+
+        this.isSubmitting.set(true);
+        this.proceedRegistration(payload);
+    }
+
+    private proceedRegistration(payload: RegisterDto): void {
         this.authService.register(payload).subscribe({
             next: (response) => {
                 if (response.success) {
@@ -224,12 +360,17 @@ export class RegisterComponent implements OnInit {
                 }
                 else {
                     this.toastService.error(response.message);
+                    if (response.message === 'Service already exists') {
+                        this.registerForm.controls.customServiceName.setValue(null);
+                    }
                 }
             },
             error: (error) => {
-                this.toastService.error(
-                    error.error?.message || 'Registration failed.'
-                );
+                const message = error.error?.message || 'Registration failed.';
+                this.toastService.error(message);
+                if (message === 'Service already exists') {
+                    this.registerForm.controls.customServiceName.setValue(null);
+                }
             },
             complete: () => {
                 this.isSubmitting.set(false);
@@ -244,9 +385,7 @@ export class RegisterComponent implements OnInit {
 
         this.isLoadingServices.set(true);
 
-        this.http.get<ApiResponse<ServiceListDto[]>>(
-            `${environment.apiUrl}${ApiEndpoints.SERVICES.GET_ALL}`
-        ).subscribe({
+        this.serviceService.getAllServices().subscribe({
             next: (response) => {
                 if (response.success) {
                     const services = response.data ?? [];
@@ -268,8 +407,34 @@ export class RegisterComponent implements OnInit {
         });
     }
 
+    private loadServiceAmount(serviceId: number): void {
+        this.isLoadingBaseAmount.set(true);
+
+        this.serviceService.getServiceById(serviceId).subscribe({
+            next: (response) => {
+                if (response.success && response.data) {
+                    this.basedAmount.set(response.data.basePrice);
+                }
+                else {
+                    this.basedAmount.set(null);
+                    this.toastService.error(response.message || 'Unable to load service amount.');
+                }
+            },
+            error: (error) => {
+                this.basedAmount.set(null);
+                this.toastService.error(
+                    error.error?.message || 'Unable to load service amount.'
+                );
+            },
+            complete: () => {
+                this.isLoadingBaseAmount.set(false);
+            }
+        });
+    }
+
     private selectOtherService(): void {
         this.isOtherService.set(true);
+        this.basedAmount.set(null);
 
         this.registerForm.patchValue({
             serviceId: null,

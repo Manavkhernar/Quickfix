@@ -13,6 +13,8 @@ interface CustomerDashboardCard {
     value: string;
     icon: string;
     colorClass: string;
+    route?: string;
+    queryParams?: Record<string, string>;
 }
 
 @Component({
@@ -40,6 +42,12 @@ export class CustomerDashboardComponent implements OnInit {
 
     ngOnInit(): void {
         this.loadDashboard();
+    }
+
+    protected navigateTo(card: CustomerDashboardCard): void {
+        if (card.route) {
+            this.router.navigate([card.route], { queryParams: card.queryParams });
+        }
     }
 
     protected loadDashboard(): void {
@@ -88,49 +96,57 @@ export class CustomerDashboardComponent implements OnInit {
                 title: 'Total Bookings',
                 value: this.formatNumber(summary.totalBookings),
                 icon: 'bi bi-calendar-check-fill',
-                colorClass: 'bookings'
+                colorClass: 'bookings',
+                route: '/customer/my-bookings'
             },
             {
                 title: 'Pending',
                 value: this.formatNumber(summary.pendingBookings),
                 icon: 'bi bi-hourglass-split',
-                colorClass: 'pending'
+                colorClass: 'pending',
+                route: '/customer/my-bookings'
             },
             {
                 title: 'Active Bookings',
                 value: this.formatNumber(summary.activeBookings),
                 icon: 'bi bi-play-circle-fill',
-                colorClass: 'active-card'
+                colorClass: 'active-card',
+                route: '/customer/my-bookings'
             },
             {
                 title: 'Completed',
                 value: this.formatNumber(summary.completedBookings),
                 icon: 'bi bi-check-circle-fill',
-                colorClass: 'completed'
+                colorClass: 'completed',
+                route: '/customer/my-bookings'
             },
             {
                 title: 'Rejected',
                 value: this.formatNumber(summary.rejectedBookings),
                 icon: 'bi bi-x-circle-fill',
-                colorClass: 'rejected'
+                colorClass: 'rejected',
+                route: '/customer/my-bookings'
             },
             {
                 title: 'Total Paid Amount',
                 value: this.formatCurrency(summary.totalPaidAmount),
                 icon: 'bi bi-cash-coin',
-                colorClass: 'payments'
+                colorClass: 'payments',
+                route: '/customer/payments'
             },
             {
                 title: 'Reviews Given',
                 value: this.formatNumber(summary.reviewsGiven),
                 icon: 'bi bi-star-fill',
-                colorClass: 'reviews'
+                colorClass: 'reviews',
+                route: '/customer/my-reviews'
             },
             {
                 title: 'Unread Notifications',
                 value: this.formatNumber(summary.unreadNotifications),
                 icon: 'bi bi-bell-fill',
-                colorClass: 'notifications'
+                colorClass: 'notifications',
+                route: '/customer/notifications'
             }
         ];
     }

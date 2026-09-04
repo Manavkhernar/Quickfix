@@ -2,7 +2,9 @@ import { PagedResult, PaginationParams } from './api-response.model';
 
 export interface ReviewListDto {
     reviewId: number;
+    reviewNo?: string;
     bookingId: number;
+    bookingNo?: string;
     customerName: string;
     providerName: string;
     serviceName: string;
@@ -13,6 +15,7 @@ export interface ReviewListDto {
 
 export interface ReviewDetailsDto {
     reviewId: number;
+    reviewNo?: string;
     customerName: string;
     providerName: string;
     serviceName: string;

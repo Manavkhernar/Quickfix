@@ -6,6 +6,11 @@ export interface RegisterDto {
     confirmPassword: string;
     roleName: string;
     address: string;
+    pincode?: number | null;
+    area?: string | null;
+    city?: string | null;
+    state?: string | null;
+    country?: string | null;
     experience?: number | null;
     serviceId?: number | null;
     serviceType?: string | null;

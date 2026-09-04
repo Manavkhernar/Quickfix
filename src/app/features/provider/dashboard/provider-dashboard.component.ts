@@ -13,6 +13,8 @@ interface ProviderDashboardCard {
     value: string;
     icon: string;
     colorClass: string;
+    route?: string;
+    queryParams?: Record<string, string>;
 }
 
 @Component({
@@ -40,6 +42,12 @@ export class ProviderDashboardComponent implements OnInit {
 
     ngOnInit(): void {
         this.loadDashboard();
+    }
+
+    protected navigateTo(card: ProviderDashboardCard): void {
+        if (card.route) {
+            this.router.navigate([card.route], { queryParams: card.queryParams });
+        }
     }
 
     protected loadDashboard(): void {
@@ -88,49 +96,57 @@ export class ProviderDashboardComponent implements OnInit {
                 title: 'Total Bookings',
                 value: this.formatNumber(summary.totalBookings),
                 icon: 'bi bi-calendar-check-fill',
-                colorClass: 'bookings'
+                colorClass: 'bookings',
+                route: '/provider/my-bookings'
             },
             {
                 title: 'Pending',
                 value: this.formatNumber(summary.pendingBookings),
                 icon: 'bi bi-hourglass-split',
-                colorClass: 'pending'
+                colorClass: 'pending',
+                route: '/provider/booking-requests'
             },
             {
                 title: 'Accepted',
                 value: this.formatNumber(summary.acceptedBookings),
                 icon: 'bi bi-check2-circle',
-                colorClass: 'accepted'
+                colorClass: 'accepted',
+                route: '/provider/my-bookings'
             },
             {
                 title: 'In Progress',
                 value: this.formatNumber(summary.inProgressBookings),
                 icon: 'bi bi-play-circle-fill',
-                colorClass: 'progress-card'
+                colorClass: 'progress-card',
+                route: '/provider/my-bookings'
             },
             {
                 title: 'Completed',
                 value: this.formatNumber(summary.completedBookings),
                 icon: 'bi bi-check-circle-fill',
-                colorClass: 'completed'
+                colorClass: 'completed',
+                route: '/provider/my-bookings'
             },
             {
                 title: 'Rejected',
                 value: this.formatNumber(summary.rejectedBookings),
                 icon: 'bi bi-x-circle-fill',
-                colorClass: 'rejected'
+                colorClass: 'rejected',
+                route: '/provider/my-bookings'
             },
             {
                 title: 'Total Earnings',
                 value: this.formatCurrency(summary.totalEarnings),
                 icon: 'bi bi-cash-coin',
-                colorClass: 'earnings'
+                colorClass: 'earnings',
+                route: '/provider/earnings'
             },
             {
                 title: 'Average Rating',
                 value: `${(summary.averageRating ?? 0).toFixed(1)} / 5`,
                 icon: 'bi bi-star-fill',
-                colorClass: 'rating'
+                colorClass: 'rating',
+                route: '/provider/reviews'
             }
         ];
     }

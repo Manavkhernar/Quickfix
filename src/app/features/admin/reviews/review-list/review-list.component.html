@@ -49,6 +49,7 @@
                 <thead>
                     <tr>
                         <th>SN</th>
+                        <th>Review Number</th>
                         <th>
                             <button type="button" class="sort-button" (click)="changeSort('customerName')">
                                 Customer Name
@@ -82,6 +83,7 @@
                     @for(review of reviews(); track review.reviewId; let index = $index){
                     <tr>
                         <td>{{ rowNumber(index) }}</td>
+                        <td>{{ review.reviewNo || ('#' + review.reviewId) }}</td>
                         <td>{{ review.customerName || '-' }}</td>
                         <td>{{ review.providerName || '-' }}</td>
                         <td>{{ review.serviceName || '-' }}</td>

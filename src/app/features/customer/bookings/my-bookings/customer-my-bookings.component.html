@@ -47,7 +47,7 @@
                 <thead>
                     <tr>
                         <th>SN</th>
-                        <th>Booking ID</th>
+                        <th>Booking No</th>
                         <th>
                             <button type="button" class="sort-button" (click)="changeSort('ServiceName')">
                                 Service
@@ -86,7 +86,7 @@
                     @for(booking of bookings(); track booking.bookingId; let index = $index){
                     <tr>
                         <td>{{ rowNumber(index) }}</td>
-                        <td>{{ booking.bookingId }}</td>
+                        <td>{{ booking.bookingNo || booking.bookingId }}</td>
                         <td>{{ booking.serviceName || '-' }}</td>
                         <td>{{ booking.providerName || '-' }}</td>
                         <td>{{ booking.bookingDate | date:'dd-MMM-yyyy, hh:mm a' }}</td>

@@ -249,6 +249,14 @@
     grid-column: 1 / -1;
 }
 
+.address-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
 .info-card h3 {
     color: #0f172a;
     font-size: 1rem;

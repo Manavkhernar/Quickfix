@@ -19,11 +19,19 @@
     </div>
 
     <div class="row g-4 mb-4">
-
         @for (card of cards(); track card.title) {
-
         <div class="col-xl-3 col-md-6 col-12">
-            <div class="summary-card" [ngClass]="card.colorClass">
+            <div 
+                class="summary-card" 
+                [ngClass]="card.colorClass"
+                [class.is-clickable]="!!card.route"
+                (click)="navigateTo(card)"
+                (keydown.enter)="navigateTo(card)"
+                (keydown.space)="navigateTo(card)"
+                [attr.tabindex]="card.route ? 0 : null"
+                [attr.role]="card.route ? 'button' : null"
+                [attr.aria-label]="card.route ? (card.title + ': ' + card.value + ' - View details') : (card.title + ': ' + card.value)">
+
                 <div class="summary-icon">
                     <i [class]="card.icon"></i>
                 </div>
@@ -37,11 +45,15 @@
                         {{ card.title }}
                     </div>
                 </div>
+
+                @if(card.route){
+                <div class="card-arrow" aria-hidden="true">
+                    <i class="bi bi-arrow-up-right"></i>
+                </div>
+                }
             </div>
         </div>
-
         }
-
     </div>
 
     <div class="recent-panel">
@@ -58,7 +70,7 @@
             <table class="table align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>Booking ID</th>
+                        <th>Booking No</th>
                         <th>Service</th>
                         <th>Provider</th>
                         <th>Booking Date</th>
@@ -71,7 +83,7 @@
                 <tbody>
                     @for(booking of recentBookings(); track booking.bookingId){
                     <tr>
-                        <td>{{ booking.bookingId }}</td>
+                        <td>{{ booking.bookingNo || booking.bookingId }}</td>
                         <td>{{ booking.serviceName || '-' }}</td>
                         <td>{{ booking.providerName || '-' }}</td>
                         <td>{{ booking.bookingDate | date:'dd-MMM-yyyy' }}</td>

@@ -94,7 +94,7 @@
                     @for(booking of bookings(); track booking.bookingId; let index = $index){
                     <tr>
                         <td>{{ rowNumber(index) }}</td>
-                        <td>{{ booking.bookingId }}</td>
+                        <td>{{ booking.bookingNo || booking.bookingId }}</td>
                         <td>{{ booking.customerName || '-' }}</td>
                         <td>{{ booking.providerName || '-' }}</td>
                         <td>{{ booking.serviceName || '-' }}</td>

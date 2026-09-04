@@ -22,7 +22,7 @@
 
             <div class="review-summary">
                 <div>
-                    <h2>Review #{{ item.reviewId }}</h2>
+                    <h2>Review {{ item.reviewNo || ('#' + item.reviewId) }}</h2>
                     <span class="rating-badge">
                         {{ ratingText(item.rating) }}
                     </span>
@@ -34,8 +34,8 @@
 
                 <div class="details-grid">
                     <div class="detail-item">
-                        <label>ReviewId</label>
-                        <span>#{{ item.reviewId }}</span>
+                        <label>Review Number</label>
+                        <span>{{ item.reviewNo || ('#' + item.reviewId) }}</span>
                     </div>
 
                     <div class="detail-item">
@@ -46,7 +46,7 @@
                     </div>
 
                     <div class="detail-item">
-                        <label>ReviewDate</label>
+                        <label>Review Date</label>
                         <span>{{ item.reviewDate | date:'dd-MMM-yyyy' }}</span>
                     </div>
 
@@ -62,7 +62,7 @@
 
                 <div class="details-grid">
                     <div class="detail-item">
-                        <label>CustomerName</label>
+                        <label>Customer Name</label>
                         <span>{{ item.customerName || '-' }}</span>
                     </div>
                 </div>
@@ -73,7 +73,7 @@
 
                 <div class="details-grid">
                     <div class="detail-item">
-                        <label>ProviderName</label>
+                        <label>Provider Name</label>
                         <span>{{ item.providerName || '-' }}</span>
                     </div>
                 </div>
@@ -84,7 +84,7 @@
 
                 <div class="details-grid">
                     <div class="detail-item">
-                        <label>ServiceName</label>
+                        <label>Service Name</label>
                         <span>{{ item.serviceName || '-' }}</span>
                     </div>
                 </div>

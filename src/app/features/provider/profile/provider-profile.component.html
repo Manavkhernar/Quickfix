@@ -114,10 +114,75 @@
                             }
                         </div>
 
-                        <div class="col-12">
-                            <label class="form-label">Address</label>
+                        <div class="col-md-6">
+                            <label class="form-label">PIN Code</label>
                             @if(editMode()){
-                            <textarea class="form-control" rows="3" formControlName="address"></textarea>
+                            <div class="position-relative">
+                                <input type="number" class="form-control" formControlName="pincode" placeholder="Enter 6-digit PIN" (input)="onPincodeInput($event)" />
+                                @if(isLoadingPincode()){
+                                <div class="spinner-border spinner-border-sm text-primary position-absolute end-0 top-50 translate-middle-y me-3" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                }
+                            </div>
+                            @if(profileForm.controls.pincode.touched && profileForm.controls.pincode.invalid){
+                            <div class="text-danger small mt-1">Please enter a valid 6-digit PIN.</div>
+                            }
+                            }
+                            @else {
+                            <div class="readonly-value">{{ item.pincode || '-' }}</div>
+                            }
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Area / Locality</label>
+                            @if(editMode()){
+                            <select class="form-select" formControlName="area">
+                                <option value="">{{ areas().length > 0 ? '-- Select Area --' : 'Enter PIN to load areas' }}</option>
+                                @for(a of areas(); track a){
+                                <option [value]="a">{{ a }}</option>
+                                }
+                            </select>
+                            }
+                            @else {
+                            <div class="readonly-value">{{ item.area || '-' }}</div>
+                            }
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">City</label>
+                            @if(editMode()){
+                            <input type="text" class="form-control bg-light" formControlName="city" placeholder="Auto-filled" readonly />
+                            }
+                            @else {
+                            <div class="readonly-value">{{ item.city || '-' }}</div>
+                            }
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">State</label>
+                            @if(editMode()){
+                            <input type="text" class="form-control bg-light" formControlName="state" placeholder="Auto-filled" readonly />
+                            }
+                            @else {
+                            <div class="readonly-value">{{ item.state || '-' }}</div>
+                            }
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Country</label>
+                            @if(editMode()){
+                            <input type="text" class="form-control bg-light" formControlName="country" placeholder="Auto-filled" readonly />
+                            }
+                            @else {
+                            <div class="readonly-value">{{ item.country || '-' }}</div>
+                            }
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Street Address</label>
+                            @if(editMode()){
+                            <textarea class="form-control" rows="2" formControlName="address" placeholder="Enter street/house no"></textarea>
                             }
                             @else {
                             <div class="readonly-value multiline">{{ item.address || '-' }}</div>

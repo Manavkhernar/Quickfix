@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
+import { Router } from '@angular/router';
 
+import { RouteConstants } from '../../../core/constants/route.constants';
 import { DashboardDto } from '../../../core/models/dashboard.model';
 import { DashboardService } from '../../../core/services/dashboard.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -10,6 +12,8 @@ interface DashboardCard {
     value: string;
     icon: string;
     colorClass: string;
+    route: string;
+    queryParams?: Record<string, string>;
 }
 
 @Component({
@@ -28,11 +32,18 @@ export class DashboardComponent implements OnInit {
 
     constructor(
         private readonly dashboardService: DashboardService,
-        private readonly toastService: ToastService
+        private readonly toastService: ToastService,
+        private readonly router: Router
     ) { }
 
     ngOnInit(): void {
         this.loadDashboard();
+    }
+
+    protected navigateTo(card: DashboardCard): void {
+        if (card.route) {
+            this.router.navigate([card.route], { queryParams: card.queryParams });
+        }
     }
 
     private loadDashboard(): void {
@@ -55,49 +66,57 @@ export class DashboardComponent implements OnInit {
                 title: 'Total Customers',
                 value: this.formatNumber(summary.totalCustomers),
                 icon: 'bi bi-people-fill',
-                colorClass: 'customers'
+                colorClass: 'customers',
+                route: RouteConstants.ADMIN_CUSTOMERS
             },
             {
                 title: 'Total Providers',
                 value: this.formatNumber(summary.totalProviders),
                 icon: 'bi bi-person-workspace',
-                colorClass: 'providers'
+                colorClass: 'providers',
+                route: RouteConstants.ADMIN_PROVIDERS
             },
             {
                 title: 'Pending Providers',
                 value: this.formatNumber(summary.pendingProviders),
                 icon: 'bi bi-hourglass-split',
-                colorClass: 'pending'
+                colorClass: 'pending',
+                route: RouteConstants.ADMIN_PROVIDERS
             },
             {
                 title: 'Total Services',
                 value: this.formatNumber(summary.totalServices),
                 icon: 'bi bi-tools',
-                colorClass: 'services'
+                colorClass: 'services',
+                route: RouteConstants.ADMIN_SERVICES
             },
             {
                 title: 'Total Bookings',
                 value: this.formatNumber(summary.totalBookings),
                 icon: 'bi bi-calendar-check-fill',
-                colorClass: 'bookings'
+                colorClass: 'bookings',
+                route: RouteConstants.ADMIN_BOOKINGS
             },
             {
                 title: 'Completed Bookings',
                 value: this.formatNumber(summary.completedBookings),
                 icon: 'bi bi-check-circle-fill',
-                colorClass: 'completed'
+                colorClass: 'completed',
+                route: RouteConstants.ADMIN_BOOKINGS
             },
             {
                 title: 'Total Payments',
                 value: this.formatCurrency(summary.totalPayments),
                 icon: 'bi bi-cash-coin',
-                colorClass: 'payments'
+                colorClass: 'payments',
+                route: '/admin/payments'
             },
             {
                 title: 'Average Rating',
                 value: summary.averageRating.toFixed(1),
                 icon: 'bi bi-star-fill',
-                colorClass: 'rating'
+                colorClass: 'rating',
+                route: '/admin/reviews'
             }
         ];
     }

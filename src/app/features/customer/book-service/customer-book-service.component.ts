@@ -8,6 +8,7 @@ import { BookingCreateDto } from '../../../core/models/booking.model';
 import { CustomerProviderListDto } from '../../../core/models/provider.model';
 import { ServiceDto } from '../../../core/models/service.model';
 import { BookingService } from '../../../core/services/booking.service';
+import { CustomerProfileService } from '../../../core/services/customer-profile.service';
 import { ProviderService } from '../../../core/services/provider.service';
 import { ServiceService } from '../../../core/services/service.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -26,6 +27,7 @@ import { ToastService } from '../../../core/services/toast.service';
 export class CustomerBookServiceComponent implements OnInit {
 
     private readonly fb = inject(FormBuilder);
+    private readonly customerProfileService = inject(CustomerProfileService);
 
     protected readonly service = signal<ServiceDto | null>(null);
     protected readonly provider = signal<CustomerProviderListDto | null>(null);
@@ -61,7 +63,31 @@ export class CustomerBookServiceComponent implements OnInit {
             return;
         }
 
+        this.loadCustomerAddress();
         this.loadSelection();
+    }
+
+    private loadCustomerAddress(): void {
+        this.customerProfileService.getProfile({ skipLoader: true }).subscribe({
+            next: (response) => {
+                if (response.success && response.data) {
+                    const p = response.data;
+                    const parts = [
+                        p.address,
+                        p.area,
+                        p.city,
+                        p.state,
+                        p.pincode ? `${p.pincode}` : null,
+                        p.country
+                    ].filter((part): part is string => Boolean(part?.trim()));
+
+                    if (parts.length > 0 && !this.bookingForm.controls.address.value) {
+                        this.bookingForm.patchValue({ address: parts.join(', ') });
+                    }
+                }
+            },
+            error: () => { }
+        });
     }
 
     protected loadSelection(): void {

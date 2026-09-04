@@ -138,7 +138,7 @@
                     <div class="booking-summary">
                         <div>
                             <span>Booking</span>
-                            <strong>#{{ booking.bookingId }}</strong>
+                            <strong>{{ booking.bookingNo || ('#' + booking.bookingId) }}</strong>
                         </div>
                         <div>
                             <span>Customer</span>

@@ -17,6 +17,11 @@ export interface ProviderListDto {
 export interface ProviderDto extends ProviderListDto {
     profileImage?: string | null;
     address?: string | null;
+    pincode?: number | null;
+    area?: string | null;
+    city?: string | null;
+    state?: string | null;
+    country?: string | null;
     serviceName?: string | null;
     experience?: number | null;
     description?: string | null;

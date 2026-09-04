@@ -16,6 +16,12 @@ export class ServiceService {
         private readonly http: HttpClient
     ) { }
 
+    getAllServices(): Observable<ApiResponse<ServiceListDto[]>> {
+        return this.http.get<ApiResponse<ServiceListDto[]>>(
+            `${environment.apiUrl}${ApiEndpoints.SERVICES.GET_ALL}`
+        );
+    }
+
     getActiveServices(query: ServiceListQuery): Observable<ApiResponse<PagedResult<ServiceListDto>>> {
         return this.http.get<ApiResponse<PagedResult<ServiceListDto>>>(
             `${environment.apiUrl}${ApiEndpoints.SERVICES.ACTIVE}`,

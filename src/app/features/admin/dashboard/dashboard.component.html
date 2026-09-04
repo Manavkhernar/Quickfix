@@ -17,37 +17,38 @@
     </div>
 
     <div class="row g-4">
-
         @for (card of cards(); track card.title) {
-
         <div class="col-xl-3 col-md-6 col-12">
-
-            <div class="summary-card" [ngClass]="card.colorClass">
+            <div 
+                class="summary-card" 
+                [ngClass]="card.colorClass"
+                (click)="navigateTo(card)"
+                (keydown.enter)="navigateTo(card)"
+                (keydown.space)="navigateTo(card)"
+                tabindex="0"
+                role="button"
+                [attr.aria-label]="card.title + ': ' + card.value + ' - View details'">
 
                 <div class="summary-icon">
-
                     <i [class]="card.icon"></i>
-
                 </div>
 
                 <div class="summary-content">
-
                     <div class="summary-value">
                         {{ card.value }}
                     </div>
-
                     <div class="summary-title">
                         {{ card.title }}
                     </div>
+                </div>
 
+                <div class="card-arrow" aria-hidden="true">
+                    <i class="bi bi-arrow-up-right"></i>
                 </div>
 
             </div>
-
         </div>
-
         }
-
     </div>
 
 </section>

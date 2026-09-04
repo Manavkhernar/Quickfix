@@ -184,11 +184,173 @@
                         <div class="col-md-6">
 
                             <label class="form-label">
-                                Address
+                                PIN Code
+                            </label>
+
+                            <div class="position-relative">
+
+                                <input type="number" class="form-control" formControlName="pincode"
+                                    placeholder="Enter 6-digit PIN code" (input)="onPincodeInput($event)">
+
+                                @if (isLoadingPincode()) {
+
+                                <div class="spinner-border spinner-border-sm text-primary position-absolute end-0 top-50 translate-middle-y me-3"
+                                    role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+
+                                }
+
+                            </div>
+
+                            @if (registerForm.controls.pincode.touched &&
+                            registerForm.controls.pincode.invalid) {
+
+                            <div class="text-danger mt-1 small">
+
+                                @if (registerForm.controls.pincode.errors?.['required']) {
+
+                                <span>PIN code is required.</span>
+
+                                }
+
+                                @if (registerForm.controls.pincode.errors?.['pattern']) {
+
+                                <span>Please enter a valid 6-digit PIN code.</span>
+
+                                }
+
+                            </div>
+
+                            }
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Area / Locality
+                            </label>
+
+                            <select class="form-select" formControlName="area">
+
+                                <option value="">
+                                    {{ areas().length > 0 ? '-- Select Area --' : 'Enter PIN to load areas' }}
+                                </option>
+
+                                @for (area of areas(); track area) {
+
+                                <option [value]="area">
+                                    {{ area }}
+                                </option>
+
+                                }
+
+                            </select>
+
+                            @if (registerForm.controls.area.touched &&
+                            registerForm.controls.area.invalid) {
+
+                            <div class="text-danger mt-1 small">
+
+                                @if (registerForm.controls.area.errors?.['required']) {
+
+                                <span>Area is required.</span>
+
+                                }
+
+                            </div>
+
+                            }
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                City
+                            </label>
+
+                            <input type="text" class="form-control bg-light" formControlName="city"
+                                placeholder="City (Auto-filled)" readonly>
+
+                            @if (registerForm.controls.city.touched &&
+                            registerForm.controls.city.invalid) {
+
+                            <div class="text-danger mt-1 small">
+
+                                @if (registerForm.controls.city.errors?.['required']) {
+
+                                <span>City is required.</span>
+
+                                }
+
+                            </div>
+
+                            }
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                State
+                            </label>
+
+                            <input type="text" class="form-control bg-light" formControlName="state"
+                                placeholder="State (Auto-filled)" readonly>
+
+                            @if (registerForm.controls.state.touched &&
+                            registerForm.controls.state.invalid) {
+
+                            <div class="text-danger mt-1 small">
+
+                                @if (registerForm.controls.state.errors?.['required']) {
+
+                                <span>State is required.</span>
+
+                                }
+
+                            </div>
+
+                            }
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Country
+                            </label>
+
+                            <input type="text" class="form-control bg-light" formControlName="country"
+                                placeholder="Country (Auto-filled)" readonly>
+
+                            @if (registerForm.controls.country.touched &&
+                            registerForm.controls.country.invalid) {
+
+                            <div class="text-danger mt-1 small">
+
+                                @if (registerForm.controls.country.errors?.['required']) {
+
+                                <span>Country is required.</span>
+
+                                }
+
+                            </div>
+
+                            }
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Street Address / House No.
                             </label>
 
                             <input type="text" class="form-control" formControlName="address"
-                                placeholder="Enter address">
+                                placeholder="Enter flat/house no, street, landmark">
 
                             @if (registerForm.controls.address.touched &&
                             registerForm.controls.address.invalid) {
@@ -412,7 +574,9 @@
                                 </div>
 
                                 <input type="text" class="form-control" formControlName="customServiceName"
-                                    placeholder="Enter service name">
+                                    placeholder="Enter service name"
+                                    (blur)="checkCustomServiceName()"
+                                    (change)="checkCustomServiceName()">
 
                                 @if (registerForm.controls.customServiceName.touched &&
                                 registerForm.controls.customServiceName.invalid) {
@@ -432,6 +596,21 @@
                                 }
 
                             </div>
+
+                            @if (!isOtherService() && (basedAmount() !== null || isLoadingBaseAmount())) {
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Based Amount
+                                </label>
+
+                                <input type="number" class="form-control" [value]="basedAmount()" readonly
+                                    [placeholder]="isLoadingBaseAmount() ? 'Loading amount...' : 'Base amount'">
+
+                            </div>
+
+                            }
 
                             <div class="col-md-6">
 

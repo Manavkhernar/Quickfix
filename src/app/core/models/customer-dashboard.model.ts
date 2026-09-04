@@ -1,5 +1,6 @@
 export interface CustomerDashboardRecentBookingDto {
     bookingId: number;
+    bookingNo?: string;
     serviceName: string;
     providerName: string;
     bookingDate: string;

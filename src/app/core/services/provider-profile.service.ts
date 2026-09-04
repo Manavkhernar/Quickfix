@@ -67,6 +67,12 @@ export class ProviderProfileService {
         return this.http.put<ApiResponse<string>>(
             `${environment.apiUrl}${ApiEndpoints.PROVIDER_PROFILE.BASE}`,
             model
+        ).pipe(
+            tap((response) => {
+                if (response.success) {
+                    this.latestProfile = null;
+                }
+            })
         );
     }
 

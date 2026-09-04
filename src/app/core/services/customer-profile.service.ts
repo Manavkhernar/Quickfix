@@ -67,6 +67,12 @@ export class CustomerProfileService {
         return this.http.put<ApiResponse<string>>(
             `${environment.apiUrl}${ApiEndpoints.CUSTOMER_PROFILE.BASE}`,
             model
+        ).pipe(
+            tap((response) => {
+                if (response.success) {
+                    this.latestProfile = null;
+                }
+            })
         );
     }
 

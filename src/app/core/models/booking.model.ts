@@ -2,6 +2,7 @@ import { PaginationParams } from './api-response.model';
 
 export interface BookingListDto {
     bookingId: number;
+    bookingNo?: string;
     customerName?: string | null;
     providerName: string;
     serviceName: string;
@@ -12,11 +13,17 @@ export interface BookingListDto {
 
 export interface BookingDetailsDto {
     bookingId: number;
+    bookingNo?: string;
     customerName: string;
     providerName: string;
     serviceName: string;
     bookingDate: string;
     address: string;
+    pincode?: number | null;
+    area?: string | null;
+    city?: string | null;
+    state?: string | null;
+    country?: string | null;
     notes?: string | null;
     amount?: number | null;
     status: string;

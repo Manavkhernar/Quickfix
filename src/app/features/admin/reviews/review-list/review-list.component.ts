@@ -143,7 +143,7 @@ export class ReviewListComponent implements OnInit {
             return;
         }
 
-        if (!confirm(`Delete review #${review.reviewId}?`)) {
+        if (!confirm(`Delete review ${review.reviewNo || ('#' + review.reviewId)}?`)) {
             return;
         }
 

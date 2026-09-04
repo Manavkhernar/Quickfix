@@ -22,7 +22,7 @@
 
             <div class="booking-summary">
                 <div>
-                    <h2>Booking #{{ item.bookingId }}</h2>
+                    <h2>Booking {{ item.bookingNo || ('#' + item.bookingId) }}</h2>
                     <span class="badge" [ngClass]="statusBadgeClass(item.status)">
                         {{ item.status }}
                     </span>
@@ -71,8 +71,8 @@
                     <h3>Booking Information</h3>
 
                     <div class="detail-item">
-                        <label>BookingId</label>
-                        <span>#{{ item.bookingId }}</span>
+                        <label>Booking No</label>
+                        <span>{{ item.bookingNo || ('#' + item.bookingId) }}</span>
                     </div>
 
                     <div class="detail-item">
@@ -95,18 +95,43 @@
                     <h3>Customer Information</h3>
 
                     <div class="detail-item">
-                        <label>CustomerName</label>
+                        <label>Customer Name</label>
                         <span>{{ item.customerName || '-' }}</span>
                     </div>
 
                     <div class="detail-item">
-                        <label>CustomerPhone</label>
+                        <label>Customer Phone</label>
                         <span>{{ item.customerPhone || '-' }}</span>
                     </div>
 
                     <div class="detail-item stacked">
-                        <label>Address</label>
+                        <label>Street Address</label>
                         <span>{{ item.address || '-' }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Area / Locality</label>
+                        <span>{{ item.area || '-' }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>City</label>
+                        <span>{{ item.city || '-' }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>State</label>
+                        <span>{{ item.state || '-' }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>PIN Code</label>
+                        <span>{{ item.pincode || '-' }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Country</label>
+                        <span>{{ item.country || '-' }}</span>
                     </div>
                 </div>
 
@@ -160,7 +185,7 @@
                     <div class="modal-booking-summary">
                         <div>
                             <span>Booking</span>
-                            <strong>#{{ item.bookingId }}</strong>
+                            <strong>{{ item.bookingNo || ('#' + item.bookingId) }}</strong>
                         </div>
                         <div>
                             <span>Customer</span>
