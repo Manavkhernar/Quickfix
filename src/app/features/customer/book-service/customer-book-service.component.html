@@ -26,15 +26,32 @@
             </div>
         </div>
 
-        <div class="summary-card">
+        <div class="summary-card provider-summary-card">
             <div class="summary-icon provider-icon">
                 <i class="bi bi-person-badge"></i>
             </div>
 
-            <div>
+            <div class="provider-summary-body">
                 <span>Provider</span>
                 <strong>{{ provider()?.fullName }}</strong>
-                <small>{{ provider()?.experience ?? 0 }} years experience</small>
+                <small class="provider-exp">{{ provider()?.experience ?? 0 }} years experience</small>
+
+                <div class="provider-summary-rating">
+                    @if(provider()?.totalReviews && (provider()?.totalReviews ?? 0) > 0){
+                    <span class="rating-stars">
+                        <i class="bi bi-star-fill text-warning"></i>
+                        {{ provider()?.averageRating | number:'1.1-1' }}
+                    </span>
+                    <span class="review-count">({{ provider()?.totalReviews }} {{ provider()?.totalReviews === 1 ? 'review' : 'reviews' }})</span>
+                    } @else {
+                    <span class="no-reviews">No reviews yet</span>
+                    }
+                </div>
+
+                <div class="provider-summary-address">
+                    <i class="bi bi-geo-alt"></i>
+                    <span><strong>Provider Address:</strong> {{ formatAddress(provider()) }}</span>
+                </div>
             </div>
         </div>
 
@@ -81,7 +98,7 @@
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">Address <span>*</span></label>
+                    <label class="form-label">Booking Address <span>*</span></label>
                     <input class="form-control" placeholder="Enter service address" formControlName="address">
 
                     @if(isInvalid('address')){

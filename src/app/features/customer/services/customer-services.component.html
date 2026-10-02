@@ -83,7 +83,11 @@
                     {{ service.basePrice | currency:'INR':'symbol':'1.0-0' }}
                 </div>
 
-                <button type="button" class="btn btn-primary" (click)="viewProviders(service)">
+                <button type="button"
+                        class="btn btn-primary"
+                        [disabled]="(service.verifiedProviderCount ?? 0) === 0"
+                        [title]="(service.verifiedProviderCount ?? 0) === 0 ? 'No verified providers available for this service.' : ''"
+                        (click)="viewProviders(service)">
                     View Providers
                     <i class="bi bi-arrow-right ms-1"></i>
                 </button>

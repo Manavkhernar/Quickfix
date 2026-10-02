@@ -5,6 +5,8 @@ import { finalize } from 'rxjs';
 
 import { CustomerDashboardDto, CustomerDashboardRecentBookingDto } from '../../../core/models/customer-dashboard.model';
 import { CustomerDashboardService } from '../../../core/services/customer-dashboard.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { CustomerProfileService } from '../../../core/services/customer-profile.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 
@@ -33,14 +35,29 @@ export class CustomerDashboardComponent implements OnInit {
     protected readonly cards = signal<CustomerDashboardCard[]>([]);
     protected readonly recentBookings = signal<CustomerDashboardRecentBookingDto[]>([]);
     protected readonly loading = signal(false);
+    protected readonly fullName = signal<string>('Customer');
 
     constructor(
         private readonly customerDashboardService: CustomerDashboardService,
+        private readonly authService: AuthService,
+        private readonly customerProfileService: CustomerProfileService,
         private readonly toastService: ToastService,
         private readonly router: Router
     ) { }
 
     ngOnInit(): void {
+        const name = this.authService.getFullName();
+        if (name) {
+            this.fullName.set(name);
+        }
+        this.customerProfileService.getProfile({ skipLoader: true }).subscribe({
+            next: (response) => {
+                if (response.success && response.data?.fullName?.trim()) {
+                    this.fullName.set(response.data.fullName.trim());
+                }
+            },
+            error: () => { }
+        });
         this.loadDashboard();
     }
 

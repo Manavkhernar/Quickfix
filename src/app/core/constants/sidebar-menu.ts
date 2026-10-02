@@ -142,15 +142,15 @@ export const SIDEBAR_MENUS: SidebarMenu[] = [
         ]
     },
 
-    {
-        id: 'customer-notifications',
-        title: 'Notifications',
-        icon: 'bi bi-bell',
-        route: '/customer/notifications',
-        roles: [
-            AppConstants.ROLES.CUSTOMER
-        ]
-    },
+    // {
+    //     id: 'customer-notifications',
+    //     title: 'Notifications',
+    //     icon: 'bi bi-bell',
+    //     route: '/customer/notifications',
+    //     roles: [
+    //         AppConstants.ROLES.CUSTOMER
+    //     ]
+    // },
 
     {
         id: 'customer-profile',
@@ -222,15 +222,15 @@ export const SIDEBAR_MENUS: SidebarMenu[] = [
         ]
     },
 
-    {
-        id: 'provider-notifications',
-        title: 'Notifications',
-        icon: 'bi bi-bell',
-        route: '/provider/notifications',
-        roles: [
-            AppConstants.ROLES.SERVICE_PROVIDER
-        ]
-    },
+    // {
+    //     id: 'provider-notifications',
+    //     title: 'Notifications',
+    //     icon: 'bi bi-bell',
+    //     route: '/provider/notifications',
+    //     roles: [
+    //         AppConstants.ROLES.SERVICE_PROVIDER
+    //     ]
+    // },
 
     {
         id: 'provider-profile',

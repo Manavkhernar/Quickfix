@@ -38,6 +38,14 @@ export interface CustomerProviderListDto {
     serviceId?: number | null;
     serviceName?: string | null;
     serviceType?: string | null;
+    address?: string | null;
+    area?: string | null;
+    city?: string | null;
+    state?: string | null;
+    pincode?: number | null;
+    country?: string | null;
+    averageRating?: number;
+    totalReviews?: number;
 }
 
 export type ProviderListQuery = PaginationParams;

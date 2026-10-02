@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/cor
 import { Router } from '@angular/router';
 
 import { RouteConstants } from '../../../core/constants/route.constants';
+import { AuthService } from '../../../core/services/auth.service';
 import { DashboardDto } from '../../../core/models/dashboard.model';
 import { DashboardService } from '../../../core/services/dashboard.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -29,14 +30,20 @@ interface DashboardCard {
 export class DashboardComponent implements OnInit {
 
     protected readonly cards = signal<DashboardCard[]>([]);
+    protected readonly fullName = signal<string>('Admin');
 
     constructor(
         private readonly dashboardService: DashboardService,
+        private readonly authService: AuthService,
         private readonly toastService: ToastService,
         private readonly router: Router
     ) { }
 
     ngOnInit(): void {
+        const name = this.authService.getFullName();
+        if (name) {
+            this.fullName.set(name);
+        }
         this.loadDashboard();
     }
 

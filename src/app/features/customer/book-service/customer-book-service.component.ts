@@ -174,6 +174,24 @@ export class CustomerBookServiceComponent implements OnInit {
         return new Date(value).getTime() < Date.now();
     }
 
+    protected formatAddress(provider?: CustomerProviderListDto | null): string {
+        if (!provider) {
+            return 'Address not available';
+        }
+
+        const parts = [
+            provider.address,
+            provider.area,
+            provider.city,
+            provider.state,
+            provider.pincode ? `${provider.pincode}` : null
+        ]
+            .map(part => part ? String(part).trim() : '')
+            .filter((part): part is string => Boolean(part));
+
+        return parts.length > 0 ? parts.join(', ') : 'Address not available';
+    }
+
     private loadProvider(): void {
         this.providerService.getProvidersByService(this.serviceId, {
             pageNumber: 1,

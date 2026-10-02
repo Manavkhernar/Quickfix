@@ -125,6 +125,9 @@ export class CustomerServicesComponent implements OnInit {
     }
 
     protected viewProviders(service: ServiceListDto): void {
+        if ((service.verifiedProviderCount ?? 0) === 0) {
+            return;
+        }
         this.router.navigate(['/customer/services', service.serviceId, 'providers']);
     }
 

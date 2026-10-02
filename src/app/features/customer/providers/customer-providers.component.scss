@@ -127,6 +127,59 @@
     font-size: .9rem;
 }
 
+.provider-rating-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    font-size: .88rem;
+
+    .rating-stars {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: #d97706;
+        font-weight: 700;
+
+        i {
+            color: #f59e0b;
+            font-size: .95rem;
+        }
+    }
+
+    .review-count {
+        color: #64748b;
+        font-size: .85rem;
+    }
+
+    .no-reviews {
+        color: #94a3b8;
+        font-size: .85rem;
+        font-style: italic;
+    }
+}
+
+.provider-address-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 12px;
+    font-size: .85rem;
+    color: #475569;
+    line-height: 1.4;
+
+    i {
+        color: #0d6efd;
+        flex-shrink: 0;
+        margin-top: 2px;
+        font-size: .9rem;
+    }
+
+    .address-text {
+        word-break: break-word;
+    }
+}
+
 .provider-meta {
     display: flex;
     flex-wrap: wrap;

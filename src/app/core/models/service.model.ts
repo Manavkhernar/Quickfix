@@ -5,6 +5,8 @@ export interface ServiceListDto {
     basePrice: number;
     description?: string | null;
     isActive: boolean;
+    verifiedProviderCount?: number;
+    hasVerifiedProvider?: boolean;
 }
 
 export interface ServiceDto {

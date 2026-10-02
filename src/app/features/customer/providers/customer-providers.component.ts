@@ -161,6 +161,20 @@ export class CustomerProvidersComponent implements OnInit {
             .toUpperCase() || 'P';
     }
 
+    protected formatAddress(provider: CustomerProviderListDto): string {
+        const parts = [
+            provider.address,
+            provider.area,
+            provider.city,
+            provider.state,
+            provider.pincode ? `${provider.pincode}` : null
+        ]
+            .map(part => part ? String(part).trim() : '')
+            .filter((part): part is string => Boolean(part));
+
+        return parts.length > 0 ? parts.join(', ') : 'Address not available';
+    }
+
     private applyPagedResult(result: PagedResult<CustomerProviderListDto>): void {
         this.providers.set(result.items ?? []);
         this.totalRecords.set(result.totalRecords ?? 0);

@@ -79,11 +79,7 @@
                         <td>{{ rowNumber(index) }}</td>
                         <td>
                             <div class="customer-photo">
-                                @if(customer.profileImage){
-                                <img [src]="customer.profileImage" [alt]="customer.fullName" />
-                                } @else {
                                 <span>{{ getInitials(customer.fullName) }}</span>
-                                }
                             </div>
                         </td>
                         <td>

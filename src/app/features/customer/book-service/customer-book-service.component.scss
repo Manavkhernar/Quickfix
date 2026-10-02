@@ -83,6 +83,73 @@ p {
     font-weight: 800;
 }
 
+.provider-summary-card {
+    align-items: flex-start;
+
+    .provider-summary-body {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .provider-summary-rating {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 4px 0;
+        font-size: .85rem;
+
+        .rating-stars {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: #d97706;
+            font-weight: 700;
+
+            i {
+                color: #f59e0b;
+                font-size: .9rem;
+            }
+        }
+
+        .review-count {
+            color: #64748b;
+            font-size: .82rem;
+        }
+
+        .no-reviews {
+            color: #94a3b8;
+            font-size: .82rem;
+            font-style: italic;
+        }
+    }
+
+    .provider-summary-address {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px dashed #e2e8f0;
+        font-size: .82rem;
+        color: #475569;
+        line-height: 1.4;
+
+        i {
+            color: #0d6efd;
+            flex-shrink: 0;
+            margin-top: 2px;
+            font-size: .85rem;
+        }
+
+        strong {
+            display: inline;
+            color: #334155;
+            font-weight: 600;
+            font-size: .82rem;
+        }
+    }
+}
+
 .form-card {
     padding: 18px;
 }
