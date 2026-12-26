@@ -48,7 +48,7 @@
                     <tr>
                         <th>SN</th>
                         <th>Payment ID</th>
-                        <th>Booking ID</th>
+                        <th>Booking No</th>
                         <th>
                             <button type="button" class="sort-button" (click)="changeSort('ProviderName')">
                                 Provider
@@ -89,7 +89,7 @@
                     <tr>
                         <td>{{ rowNumber(index) }}</td>
                         <td>{{ payment.paymentId }}</td>
-                        <td>{{ payment.bookingId }}</td>
+                        <td>{{ payment.bookingNo || '-' }}</td>
                         <td>{{ payment.providerName || '-' }}</td>
                         <td>{{ payment.serviceName || '-' }}</td>
                         <td>{{ payment.amount | currency:'INR':'symbol':'1.0-0' }}</td>

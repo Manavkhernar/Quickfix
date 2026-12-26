@@ -3,6 +3,7 @@ import { PagedResult, PaginationParams } from './api-response.model';
 export interface ProviderEarningListDto {
     paymentId: number;
     bookingId: number;
+    bookingNo: string;
     customerName: string;
     serviceName: string;
     amount: number;

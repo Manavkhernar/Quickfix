@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { ProviderDashboardDto, ProviderDashboardRecentBookingDto } from '../../../core/models/provider-dashboard.model';
@@ -24,6 +24,7 @@ interface ProviderDashboardCard {
     standalone: true,
     imports: [
         CommonModule,
+        RouterLink,
         DataTableComponent
     ],
     templateUrl: './provider-dashboard.component.html',

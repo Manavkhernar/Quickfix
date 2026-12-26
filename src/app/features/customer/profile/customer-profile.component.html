@@ -6,12 +6,7 @@
             <p class="mb-0 text-muted">Manage your QuickFix customer account</p>
         </div>
 
-        @if(profile() && !editMode()){
-        <button type="button" class="btn btn-primary" (click)="startEdit()">
-            <i class="bi bi-pencil-square me-1"></i>
-            Edit Profile
-        </button>
-        }
+
     </div>
 
     @if(loading()){
@@ -23,7 +18,7 @@
 
     @if(!loading() && profile(); as item){
 
-    <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+    <form [class.profile-readonly]="!editMode()" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
 
         <div class="profile-header-card mb-4">
             <div class="profile-image-wrap">
@@ -66,25 +61,31 @@
 
                 <div class="badge-row">
                     <span class="badge" [ngClass]="verificationBadgeClass(item.isVerified)">
-                        {{ item.isVerified ? 'Verified' : 'Pending Verification' }}
+                        <i class="bi me-1" [ngClass]="item.isVerified ? 'bi-check-circle-fill' : 'bi-clock'" aria-hidden="true"></i>{{ item.isVerified ? 'Verified' : 'Pending Verification' }}
                     </span>
 
                     <span class="badge" [ngClass]="activeBadgeClass(item.isActive)">
-                        {{ item.isActive ? 'Active' : 'Inactive' }}
+                        <i class="bi me-1" [ngClass]="item.isActive ? 'bi-check-circle-fill' : 'bi-dash-circle'" aria-hidden="true"></i>{{ item.isActive ? 'Active' : 'Inactive' }}
                     </span>
                 </div>
             </div>
+        @if(!editMode()){
+        <button type="button" class="btn btn-light profile-edit" (click)="startEdit()">
+            <i class="bi bi-pencil-square me-1"></i>
+            Edit Profile
+        </button>
+        }
         </div>
 
         <div class="row g-4">
 
             <div class="col-lg-6">
                 <div class="info-card">
-                    <h3>Personal Information</h3>
+                    <h3><i class="bi bi-person-fill" aria-hidden="true"></i>Personal Information</h3>
 
                     <div class="row g-3">
                         <div class="col-12">
-                            <label class="form-label">Full Name</label>
+                            <label class="form-label"><i class="bi bi-person-fill" aria-hidden="true"></i>Full Name</label>
                             @if(editMode()){
                             <input type="text" class="form-control" formControlName="fullName" />
                             @if(profileForm.controls.fullName.touched && profileForm.controls.fullName.invalid){
@@ -97,12 +98,12 @@
                         </div>
 
                         <div class="col-12">
-                            <label class="form-label">Email</label>
+                            <label class="form-label"><i class="bi bi-envelope" aria-hidden="true"></i>Email</label>
                             <input type="text" class="form-control" [value]="item.email || '-'" disabled />
                         </div>
 
                         <div class="col-12">
-                            <label class="form-label">Phone</label>
+                            <label class="form-label"><i class="bi bi-telephone-fill" aria-hidden="true"></i>Phone</label>
                             @if(editMode()){
                             <input type="text" class="form-control" formControlName="phone" />
                             @if(profileForm.controls.phone.touched && profileForm.controls.phone.invalid){
@@ -115,7 +116,7 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">PIN Code</label>
+                            <label class="form-label"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>PIN Code</label>
                             @if(editMode()){
                             <div class="position-relative">
                                 <input type="number" class="form-control" formControlName="pincode" placeholder="Enter 6-digit PIN" (input)="onPincodeInput($event)" />
@@ -135,7 +136,7 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">Area / Locality</label>
+                            <label class="form-label"><i class="bi bi-pin-map" aria-hidden="true"></i>Area / Locality</label>
                             @if(editMode()){
                             <select class="form-select" formControlName="area">
                                 <option value="">{{ areas().length > 0 ? '-- Select Area --' : 'Enter PIN to load areas' }}</option>
@@ -150,7 +151,7 @@
                         </div>
 
                         <div class="col-md-4">
-                            <label class="form-label">City</label>
+                            <label class="form-label"><i class="bi bi-buildings" aria-hidden="true"></i>City</label>
                             @if(editMode()){
                             <input type="text" class="form-control bg-light" formControlName="city" placeholder="Auto-filled" readonly />
                             }
@@ -160,7 +161,7 @@
                         </div>
 
                         <div class="col-md-4">
-                            <label class="form-label">State</label>
+                            <label class="form-label"><i class="bi bi-building" aria-hidden="true"></i>State</label>
                             @if(editMode()){
                             <input type="text" class="form-control bg-light" formControlName="state" placeholder="Auto-filled" readonly />
                             }
@@ -170,7 +171,7 @@
                         </div>
 
                         <div class="col-md-4">
-                            <label class="form-label">Country</label>
+                            <label class="form-label"><i class="bi bi-flag-fill" aria-hidden="true"></i>Country</label>
                             @if(editMode()){
                             <input type="text" class="form-control bg-light" formControlName="country" placeholder="Auto-filled" readonly />
                             }
@@ -180,7 +181,7 @@
                         </div>
 
                         <div class="col-12">
-                            <label class="form-label">Street Address</label>
+                            <label class="form-label"><i class="bi bi-house-fill" aria-hidden="true"></i>Street Address</label>
                             @if(editMode()){
                             <textarea class="form-control" rows="2" formControlName="address" placeholder="Enter street/house no"></textarea>
                             }
@@ -194,26 +195,26 @@
 
             <div class="col-lg-6">
                 <div class="info-card">
-                    <h3>Account Information</h3>
+                    <h3><i class="bi bi-shield-fill-check" aria-hidden="true"></i>Account Information</h3>
 
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">Verification Status</label>
+                            <label class="form-label"><i class="bi bi-shield-check" aria-hidden="true"></i>Verification Status</label>
                             <input type="text" class="form-control" [value]="item.isVerified ? 'Verified' : 'Pending Verification'" disabled />
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">Account Status</label>
+                            <label class="form-label"><i class="bi bi-shield-lock" aria-hidden="true"></i>Account Status</label>
                             <input type="text" class="form-control" [value]="item.isActive ? 'Active' : 'Inactive'" disabled />
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">Created Date</label>
+                            <label class="form-label"><i class="bi bi-calendar3" aria-hidden="true"></i>Created Date</label>
                             <input type="text" class="form-control" [value]="(item.createdDate | date:'dd-MMM-yyyy') || '-'" disabled />
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">Profile Image</label>
+                            <label class="form-label"><i class="bi bi-image" aria-hidden="true"></i>Profile Image</label>
                             <input type="text" class="form-control" [value]="item.profileImage ? 'Available' : 'Not uploaded'" disabled />
                         </div>
                     </div>

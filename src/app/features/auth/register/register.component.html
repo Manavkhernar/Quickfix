@@ -162,7 +162,8 @@
                                 Phone
                             </label>
 
-                            <input type="tel" class="form-control" formControlName="phone" placeholder="Enter phone">
+                            <input type="tel" class="form-control" formControlName="phone"
+                                placeholder="Enter 10-digit phone number" maxlength="10" (input)="onPhoneInput($event)">
 
                             @if (registerForm.controls.phone.touched &&
                             registerForm.controls.phone.invalid) {
@@ -172,6 +173,12 @@
                                 @if (registerForm.controls.phone.errors?.['required']) {
 
                                 <span>Phone is required.</span>
+
+                                }
+
+                                @if (registerForm.controls.phone.errors?.['pattern']) {
+
+                                <span>Phone number must be exactly 10 digits.</span>
 
                                 }
 

@@ -109,10 +109,7 @@ export class CustomerBookingDetailsComponent implements OnInit {
     }
 
     protected showPayNow(item: BookingDetailsDto): boolean {
-        return item.status === 'Completed' &&
-            this.paymentChecked() &&
-            !this.payment() &&
-            !this.paymentChecking();
+        return false;
     }
 
     protected showPaidState(item: BookingDetailsDto): boolean {
@@ -383,7 +380,7 @@ export class CustomerBookingDetailsComponent implements OnInit {
         });
     }
 
-    private isPaymentPaid(): boolean {
+    protected isPaymentPaid(): boolean {
         return this.payment()?.paymentStatus === 'Paid';
     }
 

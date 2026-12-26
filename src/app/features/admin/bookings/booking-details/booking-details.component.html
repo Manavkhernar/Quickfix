@@ -1,115 +1,44 @@
 <section class="booking-details-page">
-
     <div class="module-panel">
-
-        <div class="panel-title">
-            <span>Booking Details</span>
-
-            <button type="button" class="btn btn-outline-light btn-sm" (click)="backToBookings()">
-                <i class="bi bi-arrow-left me-1"></i>
-                Back
-            </button>
-        </div>
-
-        @if(loading()){
-        <div class="details-placeholder">
-            Loading booking details...
-        </div>
+        <div class="panel-title"><h1>Booking Details</h1><button type="button" class="btn btn-primary btn-sm" (click)="backToBookings()"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back</button></div>
+        @if (loading()) {
+            <div class="details-placeholder" role="status">Loading booking details...</div>
         } @else {
-
-        @if(booking(); as item){
-        <div class="details-body">
-
-            <div class="booking-summary">
-                <div>
-                    <h2>Booking {{ item.bookingNo || ('#' + item.bookingId) }}</h2>
-                    <span class="badge" [ngClass]="statusBadgeClass(item.status)">
-                        {{ item.status }}
-                    </span>
+            @if (booking(); as item) {
+                <div class="booking-summary">
+                    <span class="service-icon"><i class="bi bi-tools" aria-hidden="true"></i></span>
+                    <div class="summary-title"><div class="booking-heading"><h2>Booking {{ item.bookingNo || ('#' + item.bookingId) }}</h2><span class="badge" [ngClass]="statusBadgeClass(item.status)">{{ item.status }}</span></div><p>{{ item.serviceName || '-' }}</p></div>
+                    <div class="summary-metric"><i class="bi bi-calendar3" aria-hidden="true"></i><div><strong>{{ item.bookingDate | date:'dd-MMM-yyyy' }}</strong><span>Booking Date</span></div></div>
+                    <div class="summary-metric"><i class="bi bi-currency-rupee" aria-hidden="true"></i><div><strong>{{ item.amount | currency:'INR':'symbol':'1.0-0' }}</strong><span>Amount</span></div></div>
                 </div>
-            </div>
-
-            <div class="details-grid">
-                <div class="detail-item">
-                    <label>Booking No</label>
-                    <span>{{ item.bookingNo || ('#' + item.bookingId) }}</span>
+                <div class="details-tabs" role="tablist" aria-label="Booking information">
+                    @for (tab of tabs; track tab.id; let index = $index) {
+                        <button type="button" role="tab" [id]="'tab-' + tab.id" [attr.aria-controls]="'panel-' + tab.id" [attr.aria-selected]="activeTab() === tab.id" [attr.tabindex]="activeTab() === tab.id ? 0 : -1" [class.active]="activeTab() === tab.id" (click)="activeTab.set(tab.id)" (keydown)="onTabKeydown($event, index)"><i class="bi" [ngClass]="tab.icon" aria-hidden="true"></i>{{ tab.label }}</button>
+                    }
                 </div>
-
-                <div class="detail-item">
-                    <label>CustomerName</label>
-                    <span>{{ item.customerName || '-' }}</span>
-                </div>
-
-                <div class="detail-item">
-                    <label>ProviderName</label>
-                    <span>{{ item.providerName || '-' }}</span>
-                </div>
-
-                <div class="detail-item">
-                    <label>ServiceName</label>
-                    <span>{{ item.serviceName || '-' }}</span>
-                </div>
-
-                <div class="detail-item">
-                    <label>BookingDate</label>
-                    <span>{{ item.bookingDate | date:'dd-MMM-yyyy' }}</span>
-                </div>
-
-                <div class="detail-item">
-                    <label>Amount</label>
-                    <span>{{ item.amount | currency:'INR':'symbol':'1.0-0' }}</span>
-                </div>
-
-                <div class="detail-item">
-                    <label>Status</label>
-                    <span>{{ item.status || '-' }}</span>
-                </div>
-
-                <div class="detail-item address-item">
-                    <label>Street Address</label>
-                    <span>{{ item.address || '-' }}</span>
-                </div>
-
-                <div class="detail-item">
-                    <label>Area / Locality</label>
-                    <span>{{ item.area || '-' }}</span>
-                </div>
-
-                <div class="detail-item">
-                    <label>City</label>
-                    <span>{{ item.city || '-' }}</span>
-                </div>
-
-                <div class="detail-item">
-                    <label>State</label>
-                    <span>{{ item.state || '-' }}</span>
-                </div>
-
-                <div class="detail-item">
-                    <label>PIN Code</label>
-                    <span>{{ item.pincode || '-' }}</span>
-                </div>
-
-                <div class="detail-item">
-                    <label>Country</label>
-                    <span>{{ item.country || '-' }}</span>
-                </div>
-
-                <div class="detail-item notes-item">
-                    <label>Notes</label>
-                    <span>{{ item.notes || '-' }}</span>
-                </div>
-            </div>
-
-        </div>
-        } @else {
-        <div class="details-placeholder">
-            No booking details found.
-        </div>
+                <section class="tab-panel" role="tabpanel" [id]="'panel-' + activeTab()" [attr.aria-labelledby]="'tab-' + activeTab()" tabindex="0">
+                    <div class="tab-content" [attr.data-tab]="activeTab()">
+                        @switch (activeTab()) {
+                            @case ('booking') {<h3><i class="bi bi-calendar2-check" aria-hidden="true"></i>Booking Details</h3><dl class="detail-list"><div class="detail-row"><dt>Booking No</dt><dd>{{ item.bookingNo || ('#' + item.bookingId) }}</dd></div>
+<div class="detail-row"><dt>Service Name</dt><dd>{{ item.serviceName || '-' }}</dd></div>
+<div class="detail-row"><dt>Booking Date</dt><dd>{{ item.bookingDate | date:'dd-MMM-yyyy' }}</dd></div>
+<div class="detail-row"><dt>Amount</dt><dd>{{ item.amount | currency:'INR':'symbol':'1.0-0' }}</dd></div>
+<div class="detail-row"><dt>Status</dt><dd><span class="badge" [ngClass]="statusBadgeClass(item.status)">{{ item.status || '-' }}</span></dd></div></dl>}
+@case ('customer') {<h3><i class="bi bi-person" aria-hidden="true"></i>Customer Information</h3><dl class="detail-list"><div class="detail-row"><dt>Customer Name</dt><dd>{{ item.customerName || '-' }}</dd></div></dl>}
+@case ('provider') {<h3><i class="bi bi-people" aria-hidden="true"></i>Provider Information</h3><dl class="detail-list"><div class="detail-row"><dt>Provider Name</dt><dd>{{ item.providerName || '-' }}</dd></div></dl>}
+@case ('location') {<h3><i class="bi bi-geo-alt" aria-hidden="true"></i>Location Information</h3><dl class="detail-list"><div class="detail-row"><dt>Street Address</dt><dd>{{ item.address || '-' }}</dd></div>
+<div class="detail-row"><dt>Area / Locality</dt><dd>{{ item.area || '-' }}</dd></div>
+<div class="detail-row"><dt>City</dt><dd>{{ item.city || '-' }}</dd></div>
+<div class="detail-row"><dt>State</dt><dd>{{ item.state || '-' }}</dd></div>
+<div class="detail-row"><dt>PIN Code</dt><dd>{{ item.pincode || '-' }}</dd></div>
+<div class="detail-row"><dt>Country</dt><dd>{{ item.country || '-' }}</dd></div></dl>}
+@case ('notes') {<h3><i class="bi bi-journal-text" aria-hidden="true"></i>Notes</h3><dl class="detail-list"><div class="detail-row"><dt>Notes</dt><dd>{{ item.notes || '-' }}</dd></div></dl>}
+                        }
+                    </div>
+                </section>
+            } @else {
+                <div class="details-placeholder">No booking details found.</div>
+            }
         }
-
-        }
-
     </div>
-
 </section>

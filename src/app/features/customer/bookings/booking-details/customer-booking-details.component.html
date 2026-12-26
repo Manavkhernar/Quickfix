@@ -1,105 +1,186 @@
 <section class="customer-booking-details-page">
 
-    <div class="module-panel">
+    <!-- Top Action Bar -->
+    <div class="page-top-bar d-flex align-items-center justify-content-between mb-3">
+        <h1 class="page-heading mb-0">Booking Details</h1>
+        <button type="button" class="btn btn-primary back-btn d-flex align-items-center gap-1" (click)="backToBookings()">
+            <i class="bi bi-arrow-left"></i>
+            <span>Back to My Bookings</span>
+        </button>
+    </div>
 
-        <div class="panel-title">
-            <span>Booking Details</span>
-
-            <button type="button" class="btn btn-outline-light btn-sm" (click)="backToBookings()">
-                <i class="bi bi-arrow-left me-1"></i>
-                Back to My Bookings
-            </button>
+    @if(loading()){
+    <div class="details-placeholder">
+        <div class="spinner-border text-primary mb-2" role="status">
+            <span class="visually-hidden">Loading...</span>
         </div>
+        <div>Loading booking details...</div>
+    </div>
+    } @else {
 
-        @if(loading()){
-        <div class="details-placeholder">
-            Loading booking details...
-        </div>
-        } @else {
+    @if(booking(); as item){
+    <div class="details-container">
 
-        @if(booking(); as item){
-        <div class="details-body">
-
-            <div class="booking-summary">
-                <div>
-                    <h2>Booking {{ item.bookingNo || ('#' + item.bookingId) }}</h2>
-                    <span class="badge" [ngClass]="statusBadgeClass(item.status)">
-                        {{ item.status }}
-                    </span>
-                </div>
-            </div>
-
-            <div class="timeline-card">
-                <h3>Booking Progress</h3>
-
-                <div class="booking-timeline" [class.rejected-flow]="item.status === 'Rejected'">
-                    @for(step of timelineSteps(item.status); track step.key){
-                    <div class="timeline-step" [ngClass]="timelineStepClass(item.status, step.key)">
-                        <div class="step-dot">
-                            @if(timelineStepClass(item.status, step.key) === 'completed'){
-                            <i class="bi bi-check-lg"></i>
-                            }
-                            @else if(timelineStepClass(item.status, step.key) === 'rejected'){
-                            <i class="bi bi-x-lg"></i>
-                            }
-                            @else {
-                            <span></span>
-                            }
-                        </div>
-                        <div class="step-label">{{ step.label }}</div>
+        <!-- Design 2: Blue Gradient Header Card -->
+        <div class="gradient-header-card mb-4">
+            <div class="banner-top-row d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div class="banner-title-group d-flex align-items-center gap-3">
+                    <div class="banner-icon-box">
+                        <i class="bi bi-calendar-event"></i>
                     </div>
-                    }
+                    <div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <h2 class="banner-booking-no mb-0">Booking {{ item.bookingNo || ('#' + item.bookingId) }}</h2>
+                            <span class="badge banner-status-badge" [ngClass]="statusBadgeClass(item.status)">
+                                {{ item.status }}
+                            </span>
+                        </div>
+                    </div>
                 </div>
+
+                <!-- Right Status Pill / Action in Banner -->
+                @if(showPaidState(item)){
+                <div class="banner-payment-pill d-flex align-items-center gap-2">
+                    <div class="banner-payment-icon">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                    <div>
+                        <strong class="d-block leading-tight">Payment Collected</strong>
+                        <span class="banner-payment-time">{{ payment()?.paymentDate | date:'dd MMM yyyy, hh:mm a' }}</span>
+                    </div>
+                </div>
+                }
             </div>
 
-            @if(showRejectionReason(item)){
-            <div class="alert alert-danger rejection-alert">
-                <div class="fw-semibold mb-1">
-                    <i class="bi bi-exclamation-circle me-1"></i>
-                    Rejection Reason
+            <!-- Banner Stats Bar -->
+            <div class="banner-stats-bar mt-4 pt-3 border-top border-white border-opacity-25 d-flex align-items-center flex-wrap gap-4">
+                <div class="stat-item d-flex align-items-center gap-2">
+                    <div class="stat-icon">
+                        <i class="bi bi-calendar3"></i>
+                    </div>
+                    <div class="stat-meta">
+                        <span class="stat-value">{{ item.bookingDate | date:'dd MMM yyyy' }}</span>
+                        <span class="stat-label">{{ item.bookingDate | date:'hh:mm a' }}</span>
+                    </div>
                 </div>
+
+                <div class="stat-item d-flex align-items-center gap-2">
+                    <div class="stat-icon">
+                        <i class="bi bi-currency-rupee"></i>
+                    </div>
+                    <div class="stat-meta">
+                        <span class="stat-value">{{ item.amount | currency:'INR':'symbol':'1.0-0' }}</span>
+                        <span class="stat-label">Amount</span>
+                    </div>
+                </div>
+
+                <div class="stat-item d-flex align-items-center gap-2">
+                    <div class="stat-icon">
+                        <i class="bi bi-credit-card-2-front"></i>
+                    </div>
+                    <div class="stat-meta">
+                        <span class="stat-value">{{ payment()?.paymentMethod || 'COD' }}</span>
+                        <span class="stat-label">Payment Method</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Progress Timeline Card -->
+        <div class="timeline-card mb-4">
+            <h3 class="section-title mb-4">Booking Progress</h3>
+
+            <div class="booking-timeline" [class.rejected-flow]="item.status === 'Rejected'">
+                @for(step of timelineSteps(item.status); track step.key){
+                <div class="timeline-step" [ngClass]="timelineStepClass(item.status, step.key)">
+                    <div class="step-dot">
+                        @if(timelineStepClass(item.status, step.key) === 'completed'){
+                        <i class="bi bi-check-lg"></i>
+                        }
+                        @else if(timelineStepClass(item.status, step.key) === 'rejected'){
+                        <i class="bi bi-x-lg"></i>
+                        }
+                        @else {
+                        <span></span>
+                        }
+                    </div>
+                    <div class="step-label">{{ step.label }}</div>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Rejection Alert -->
+        @if(showRejectionReason(item)){
+        <div class="alert alert-danger rejection-alert mb-4 shadow-sm border-0 d-flex align-items-start gap-2">
+            <i class="bi bi-exclamation-octagon-fill fs-5 text-danger flex-shrink-0 mt-1"></i>
+            <div>
+                <div class="fw-bold mb-1">Rejection Reason</div>
                 <div>{{ item.rejectionReason }}</div>
             </div>
-            }
+        </div>
+        }
 
+        <!-- Status Cards: Payment & Review (Grid or Rows) -->
+        <div class="status-cards-group mb-4">
+
+            <!-- Payment Card -->
             @if(item.status === 'Completed'){
-            <div class="payment-card">
-                <div>
-                    <h3>Payment</h3>
-                    @if(paymentChecking()){
-                    <p>Checking payment status...</p>
-                    }
-                    @else if(showPaidState(item)){
-                    <p class="paid-text">
-                        <i class="bi bi-check-circle-fill me-1"></i>
-                        Payment Completed
-                    </p>
-                    }
-                    @else if(showPayNow(item)){
-                    <p>Complete the payment for this booking.</p>
-                    }
-                    @if(reviewChecking()){
-                    <p>Checking review status...</p>
-                    }
+            <div class="payment-card mb-3" [class.paid-card]="showPaidState(item)">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="status-card-icon" [ngClass]="showPaidState(item) ? 'success' : 'pending'">
+                        @if(showPaidState(item)){
+                        <i class="bi bi-check-circle-fill"></i>
+                        } @else {
+                        <i class="bi bi-wallet2"></i>
+                        }
+                    </div>
+                    <div>
+                        <h4 class="status-card-title mb-1">
+                            @if(showPaidState(item)){
+                            Payment Completed
+                            } @else {
+                            Payment Status
+                            }
+                        </h4>
+
+                        @if(paymentChecking()){
+                        <p class="status-card-desc mb-0 text-muted">Checking payment status...</p>
+                        }
+                        @else if(showPaidState(item)){
+                        <p class="status-card-desc mb-0 text-muted">
+                            Paid <strong>{{ (payment()?.amount || item.amount) | currency:'INR':'symbol':'1.0-0' }}</strong> via {{ payment()?.paymentMethod }}
+                            @if(payment()?.paymentDate){
+                            on {{ payment()?.paymentDate | date:'dd MMM yyyy, hh:mm a' }}
+                            }
+                        </p>
+                        }
+                        @else if(!isPaymentPaid() && paymentChecked()){
+                        <p class="status-card-desc mb-0 text-muted">Payment pending. Your service provider will collect the payment.</p>
+                        }
+                        @if(reviewChecking()){
+                        <p class="status-card-desc mb-0 text-muted small mt-1">Checking review status...</p>
+                        }
+                    </div>
                 </div>
 
                 <div class="payment-actions">
                     @if(showPaidState(item)){
-                    <button type="button" class="btn btn-outline-primary btn-sm" (click)="viewPayment()">
+                    <button type="button" class="btn btn-outline-primary btn-sm action-btn" (click)="viewPayment()">
                         <i class="bi bi-eye me-1"></i>
                         View Payment
                     </button>
                     }
 
                     @if(showPayNow(item)){
-                    <button type="button" class="btn btn-success btn-sm" (click)="openPaymentModal()">
+                    <button type="button" class="btn btn-success btn-sm action-btn" (click)="openPaymentModal()">
                         <i class="bi bi-credit-card me-1"></i>
                         Pay Now
                     </button>
                     }
 
                     @if(showRateService(item)){
-                    <button type="button" class="btn btn-warning btn-sm" (click)="openReviewModal()">
+                    <button type="button" class="btn btn-warning btn-sm action-btn text-dark fw-semibold" (click)="openReviewModal()">
                         <i class="bi bi-star me-1"></i>
                         Rate Service
                     </button>
@@ -108,20 +189,26 @@
             </div>
             }
 
+            <!-- Review Card -->
             @if(showReviewedState(item)){
             @if(review(); as currentReview){
-            <div class="review-state-card">
-                <div>
-                    <h3>Reviewed</h3>
-                    <div class="review-stars">
-                        @for(star of ratingOptions; track star){
-                        <i class="bi" [ngClass]="star <= currentReview.rating ? 'bi-star-fill' : 'bi-star'"></i>
-                        }
-                        <span>{{ ratingText(currentReview.rating) }}</span>
+            <div class="review-state-card mb-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="status-card-icon review">
+                        <i class="bi bi-star-fill"></i>
+                    </div>
+                    <div>
+                        <h4 class="status-card-title mb-1">Reviewed</h4>
+                        <div class="review-stars d-flex align-items-center gap-1">
+                            @for(star of ratingOptions; track star){
+                            <i class="bi" [ngClass]="star <= currentReview.rating ? 'bi-star-fill' : 'bi-star'"></i>
+                            }
+                            <span class="rating-text ms-2 fw-semibold">{{ ratingText(currentReview.rating) }}</span>
+                        </div>
                     </div>
                 </div>
 
-                <button type="button" class="btn btn-outline-primary btn-sm" (click)="viewMyReviews()">
+                <button type="button" class="btn btn-outline-primary btn-sm action-btn" (click)="viewMyReviews()">
                     <i class="bi bi-chat-square-text me-1"></i>
                     View My Reviews
                 </button>
@@ -129,13 +216,24 @@
             }
             }
 
-            <div class="details-grid">
-                <div class="info-card">
-                    <h3>Booking Information</h3>
+        </div>
 
+        <!-- 3 Info Cards Grid -->
+        <div class="details-grid">
+
+            <!-- Card 1: Booking Information -->
+            <div class="info-card">
+                <div class="info-card-header d-flex align-items-center gap-2 mb-3">
+                    <div class="card-icon-badge blue">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <h3 class="card-title mb-0">Booking Information</h3>
+                </div>
+
+                <div class="card-content">
                     <div class="detail-item">
                         <label>Booking No</label>
-                        <span>{{ item.bookingNo || ('#' + item.bookingId) }}</span>
+                        <span class="fw-bold">{{ item.bookingNo || ('#' + item.bookingId) }}</span>
                     </div>
 
                     <div class="detail-item">
@@ -144,29 +242,37 @@
                     </div>
 
                     <div class="detail-item">
+                        <label>Amount</label>
+                        <span class="text-primary fw-bold">{{ item.amount | currency:'INR':'symbol':'1.0-0' }}</span>
+                    </div>
+
+                    <div class="detail-item">
                         <label>Status</label>
-                        <span class="badge" [ngClass]="statusBadgeClass(item.status)">
-                            {{ item.status }}
+                        <span>
+                            <span class="badge" [ngClass]="statusBadgeClass(item.status)">{{ item.status }}</span>
                         </span>
                     </div>
+                </div>
+            </div>
 
-                    <div class="detail-item">
-                        <label>Amount</label>
-                        <span>{{ item.amount | currency:'INR':'symbol':'1.0-0' }}</span>
+            <!-- Card 2: Service / Provider Information -->
+            <div class="info-card">
+                <div class="info-card-header d-flex align-items-center gap-2 mb-3">
+                    <div class="card-icon-badge purple">
+                        <i class="bi bi-tools"></i>
                     </div>
+                    <h3 class="card-title mb-0">Service Information</h3>
                 </div>
 
-                <div class="info-card">
-                    <h3>Service / Provider Information</h3>
-
+                <div class="card-content">
                     <div class="detail-item">
                         <label>Service Name</label>
-                        <span>{{ item.serviceName || '-' }}</span>
+                        <span class="fw-semibold">{{ item.serviceName || '-' }}</span>
                     </div>
 
                     <div class="detail-item">
                         <label>Provider Name</label>
-                        <span>{{ item.providerName || '-' }}</span>
+                        <span class="fw-semibold">{{ item.providerName || '-' }}</span>
                     </div>
 
                     <div class="detail-item">
@@ -174,43 +280,49 @@
                         <span>{{ item.customerName || '-' }}</span>
                     </div>
                 </div>
+            </div>
 
-                <div class="info-card address-card">
-                    <h3>Service Address</h3>
+            <!-- Card 3: Service Address -->
+            <div class="info-card address-card">
+                <div class="info-card-header d-flex align-items-center gap-2 mb-3">
+                    <div class="card-icon-badge coral">
+                        <i class="bi bi-geo-alt"></i>
+                    </div>
+                    <h3 class="card-title mb-0">Service Address</h3>
+                </div>
 
+                <div class="card-content">
                     <div class="detail-item stacked">
                         <label>Street Address</label>
                         <span>{{ item.address || '-' }}</span>
                     </div>
 
-                    <div class="address-grid">
-                        <div class="detail-item">
-                            <label>Area / Locality</label>
-                            <span>{{ item.area || '-' }}</span>
-                        </div>
-
-                        <div class="detail-item">
-                            <label>City</label>
-                            <span>{{ item.city || '-' }}</span>
-                        </div>
-
-                        <div class="detail-item">
-                            <label>State</label>
-                            <span>{{ item.state || '-' }}</span>
-                        </div>
-
-                        <div class="detail-item">
-                            <label>PIN Code</label>
-                            <span>{{ item.pincode || '-' }}</span>
-                        </div>
-
-                        <div class="detail-item">
-                            <label>Country</label>
-                            <span>{{ item.country || '-' }}</span>
-                        </div>
+                    <div class="detail-item">
+                        <label>Area / Locality</label>
+                        <span>{{ item.area || '-' }}</span>
                     </div>
 
-                    <div class="detail-item stacked mt-2">
+                    <div class="detail-item">
+                        <label>City</label>
+                        <span>{{ item.city || '-' }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>State</label>
+                        <span>{{ item.state || '-' }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>PIN Code</label>
+                        <span>{{ item.pincode || '-' }}</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Country</label>
+                        <span>{{ item.country || '-' }}</span>
+                    </div>
+
+                    <div class="detail-item stacked">
                         <label>Notes</label>
                         <span>{{ item.notes || '-' }}</span>
                     </div>
@@ -218,29 +330,30 @@
             </div>
 
         </div>
-        } @else {
-        <div class="details-placeholder">
-            No booking details found.
-        </div>
-        }
-
-        }
 
     </div>
+    } @else {
+    <div class="details-placeholder">
+        No booking details found.
+    </div>
+    }
 
+    }
+
+    <!-- Pay Now Modal -->
     @if(paymentModalOpen()){
     @if(booking(); as item){
     <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="modal-title">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-bottom px-4 pt-4 pb-3">
+                    <h2 class="modal-title fs-5 fw-bold text-dark mb-0">
                         Pay Now
                     </h2>
                     <button type="button" class="btn-close" aria-label="Close" (click)="closePaymentModal()" [disabled]="payProcessing()"></button>
                 </div>
 
-                <div class="modal-body">
+                <div class="modal-body px-4 py-3">
                     <div class="payment-icon">
                         <i class="bi bi-credit-card"></i>
                     </div>
@@ -265,7 +378,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label" for="paymentMethod">Payment Method</label>
+                        <label class="form-label fw-semibold small text-dark" for="paymentMethod">Payment Method</label>
                         <select
                             id="paymentMethod"
                             class="form-select"
@@ -279,7 +392,7 @@
                     </div>
 
                     <div>
-                        <label class="form-label" for="transectionId">Transaction ID</label>
+                        <label class="form-label fw-semibold small text-dark" for="transectionId">Transaction ID</label>
                         <input
                             id="transectionId"
                             type="text"
@@ -291,11 +404,11 @@
                     </div>
                 </div>
 
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" (click)="closePaymentModal()" [disabled]="payProcessing()">
+                <div class="modal-footer border-0 px-4 pb-4 pt-2">
+                    <button type="button" class="btn btn-outline-secondary px-3 py-2 rounded-3" (click)="closePaymentModal()" [disabled]="payProcessing()">
                         Cancel
                     </button>
-                    <button type="button" class="btn btn-success" (click)="submitPayment()" [disabled]="payProcessing()">
+                    <button type="button" class="btn btn-success px-3 py-2 rounded-3" (click)="submitPayment()" [disabled]="payProcessing()">
                         @if(payProcessing()){
                         <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
                         }
@@ -309,19 +422,20 @@
     }
     }
 
+    <!-- Rate Your Service Modal -->
     @if(reviewModalOpen()){
     @if(booking(); as item){
     <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="modal-title">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-bottom px-4 pt-4 pb-3">
+                    <h2 class="modal-title fs-5 fw-bold text-dark mb-0">
                         Rate Your Service
                     </h2>
                     <button type="button" class="btn-close" aria-label="Close" (click)="closeReviewModal()" [disabled]="reviewSubmitting()"></button>
                 </div>
 
-                <div class="modal-body">
+                <div class="modal-body px-4 py-3">
                     <div class="review-icon">
                         <i class="bi bi-star-fill"></i>
                     </div>
@@ -341,10 +455,10 @@
                         </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label d-block">Your Rating <span class="text-danger">*</span></label>
+                    <div class="mb-3 text-center">
+                        <label class="form-label d-block fw-semibold small text-dark mb-2">Your Rating <span class="text-danger">*</span></label>
 
-                        <div class="rating-picker" role="radiogroup" aria-label="Your Rating">
+                        <div class="rating-picker d-flex justify-content-center gap-1" role="radiogroup" aria-label="Your Rating">
                             @for(star of ratingOptions; track star){
                             <button
                                 type="button"
@@ -358,7 +472,7 @@
                             }
                         </div>
 
-                        <div class="rating-label">
+                        <div class="rating-label mt-2 fw-semibold text-secondary small">
                             {{ selectedRating() ? ratingText(selectedRating()) : 'Select rating' }}
                         </div>
 
@@ -370,23 +484,23 @@
                     </div>
 
                     <div>
-                        <label class="form-label" for="reviewComment">Write your review</label>
+                        <label class="form-label fw-semibold small text-dark" for="reviewComment">Write your review</label>
                         <textarea
                             id="reviewComment"
                             class="form-control"
                             rows="4"
-                            placeholder="Optional"
+                            placeholder="Optional - Share your feedback..."
                             [value]="reviewComment()"
                             (input)="onReviewCommentInput($event)"
                             [disabled]="reviewSubmitting()"></textarea>
                     </div>
                 </div>
 
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" (click)="closeReviewModal()" [disabled]="reviewSubmitting()">
+                <div class="modal-footer border-0 px-4 pb-4 pt-2">
+                    <button type="button" class="btn btn-outline-secondary px-3 py-2 rounded-3" (click)="closeReviewModal()" [disabled]="reviewSubmitting()">
                         Cancel
                     </button>
-                    <button type="button" class="btn btn-warning" (click)="submitReview()" [disabled]="reviewSubmitting()">
+                    <button type="button" class="btn btn-warning px-3 py-2 rounded-3 text-dark fw-semibold" (click)="submitReview()" [disabled]="reviewSubmitting()">
                         @if(reviewSubmitting()){
                         <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
                         }

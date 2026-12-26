@@ -1,9 +1,10 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { ApiEndpoints } from '../constants/api-endpoints';
+import { SKIP_LOADER } from '../constants/http-context.tokens';
 import { ApiResponse, PagedResult } from '../models/api-response.model';
 import { ServiceDto, ServiceListDto, ServiceListQuery } from '../models/service.model';
 
@@ -16,9 +17,14 @@ export class ServiceService {
         private readonly http: HttpClient
     ) { }
 
-    getAllServices(): Observable<ApiResponse<ServiceListDto[]>> {
+    getAllServices(skipLoader = false): Observable<ApiResponse<ServiceListDto[]>> {
+        const context = skipLoader
+            ? new HttpContext().set(SKIP_LOADER, true)
+            : undefined;
+
         return this.http.get<ApiResponse<ServiceListDto[]>>(
-            `${environment.apiUrl}${ApiEndpoints.SERVICES.GET_ALL}`
+            `${environment.apiUrl}${ApiEndpoints.SERVICES.GET_ALL}`,
+            { context }
         );
     }
 
@@ -29,9 +35,14 @@ export class ServiceService {
         );
     }
 
-    getServiceById(id: number): Observable<ApiResponse<ServiceDto>> {
+    getServiceById(id: number, skipLoader = false): Observable<ApiResponse<ServiceDto>> {
+        const context = skipLoader
+            ? new HttpContext().set(SKIP_LOADER, true)
+            : undefined;
+
         return this.http.get<ApiResponse<ServiceDto>>(
-            `${environment.apiUrl}${ApiEndpoints.SERVICES.GET_BY_ID(id)}`
+            `${environment.apiUrl}${ApiEndpoints.SERVICES.GET_BY_ID(id)}`,
+            { context }
         );
     }
 

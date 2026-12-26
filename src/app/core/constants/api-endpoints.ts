@@ -60,6 +60,7 @@ export const ApiEndpoints = {
         LIST: '/Payment/list',
         DETAILS: (id: number) => `/Payment/details/${id}`,
         PAY: '/Payment/pay',
+        COLLECT: '/Payment/collect',
         MY_PAYMENTS: '/Payment/my-payments',
         BY_ID: (id: number) => `/Payment/${id}`,
         BY_BOOKING: (bookingId: number) => `/Payment/booking/${bookingId}`

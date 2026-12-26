@@ -12,9 +12,9 @@
         </button>
     </div>
 
-    <div class="row g-4 mb-4">
+    <div class="row g-3 mb-4">
         @for(card of cards(); track card.title){
-        <div class="col-xl-3 col-md-6 col-12">
+        <div class="col-xl-3 col-sm-6 col-12">
             <div class="summary-card" [ngClass]="card.colorClass">
                 <div class="summary-icon">
                     <i [class]="card.icon"></i>
@@ -29,35 +29,37 @@
     </div>
 
     <div class="module-panel">
-        <div class="panel-title">
-            Earnings History
-        </div>
+        <div class="history-header">
+        <h2 class="panel-title"><i class="bi bi-calendar2-week" aria-hidden="true"></i> Earnings History</h2>
 
         <div class="list-toolbar">
             <div class="toolbar-right">
                 <div class="search-box">
                     <input
                         class="form-control"
+                        aria-label="Search customer or service"
                         placeholder="Search customer or service..."
                         [value]="search()"
                         (input)="onSearchInput($event)"
                         (keydown)="onSearchKeydown($event)" />
 
-                    <button type="button" class="btn btn-outline-secondary" (click)="onSearch()">
+                    <button type="button" class="btn btn-outline-secondary" (click)="onSearch()" aria-label="Search earnings">
                         <i class="bi bi-search"></i>
                     </button>
 
                     @if(search()){
-                    <button type="button" class="btn btn-outline-secondary" (click)="clearSearch()">
+                    <button type="button" class="btn btn-outline-secondary" (click)="clearSearch()" aria-label="Clear search">
                         <i class="bi bi-x-lg"></i>
                     </button>
                     }
                 </div>
 
-                <button type="button" class="btn btn-outline-primary" (click)="loadEarnings()">
+                <button type="button" class="btn btn-outline-primary" (click)="loadEarnings()" aria-label="Refresh earnings history">
                     <i class="bi bi-arrow-clockwise"></i>
                 </button>
             </div>
+        </div>
+
         </div>
 
         <app-data-table
@@ -71,7 +73,7 @@
                     <tr>
                         <th>SN</th>
                         <th>Payment ID</th>
-                        <th>Booking ID</th>
+                        <th>Booking No</th>
                         <th>
                             <button type="button" class="sort-button" (click)="changeSort('CustomerName')">
                                 Customer
@@ -106,8 +108,8 @@
                     <tr>
                         <td>{{ rowNumber(index) }}</td>
                         <td>{{ earning.paymentId }}</td>
-                        <td>{{ earning.bookingId }}</td>
-                        <td>{{ earning.customerName || '-' }}</td>
+                        <td>{{ earning.bookingNo || '-' }}</td>
+                        <td><div class="customer-cell"><i class="bi bi-person" aria-hidden="true"></i><span>{{ earning.customerName || '-' }}</span></div></td>
                         <td>{{ earning.serviceName || '-' }}</td>
                         <td>{{ earning.amount | currency:'INR':'symbol':'1.0-0' }}</td>
                         <td>{{ earning.paymentMethod || '-' }}</td>

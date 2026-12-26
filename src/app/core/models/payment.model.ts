@@ -3,6 +3,7 @@ import { PaginationParams } from './api-response.model';
 export interface PaymentListDto {
     paymentId: number;
     bookingId: number;
+    bookingNo: string;
     customerName: string;
     providerName: string;
     serviceName: string;
@@ -15,6 +16,8 @@ export interface PaymentListDto {
 export interface PaymentDetailsDto {
     paymentId: number;
     bookingId: number;
+    customerId?: number;
+    providerId?: number;
     customerName: string;
     providerName: string;
     serviceName: string;

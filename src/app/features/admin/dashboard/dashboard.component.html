@@ -1,32 +1,19 @@
 <section class="dashboard-page">
 
     <div class="dashboard-header mb-4">
-
-        <div>
-
-            <h1>
-                <i class="bi bi-speedometer2 me-2"></i>Dashboard
-            </h1>
-
-            <p class="text-muted mb-0">
-                Welcome back, {{ fullName() }}
-            </p>
-
+        <div class="welcome-copy"><span class="welcome-eyebrow">Admin Dashboard</span>
+            <h1>Welcome back, {{ fullName() }}! <span aria-hidden="true">👋</span></h1>
+            <p>Monitor platform activity, manage services and track overall performance.</p>
         </div>
-
+        <div class="banner-actions"><span class="banner-label"><i class="bi bi-grid-1x2"></i> Platform Overview</span>
+        </div>
     </div>
 
-    <div class="row g-4">
+    <div class="row g-3">
         @for (card of cards(); track card.title) {
-        <div class="col-xl-3 col-md-6 col-12">
-            <div 
-                class="summary-card" 
-                [ngClass]="card.colorClass"
-                (click)="navigateTo(card)"
-                (keydown.enter)="navigateTo(card)"
-                (keydown.space)="navigateTo(card)"
-                tabindex="0"
-                role="button"
+        <div class="col-xl-3 col-sm-6 col-12">
+            <div class="summary-card" [ngClass]="card.colorClass" (click)="navigateTo(card)"
+                (keydown.enter)="navigateTo(card)" (keydown.space)="navigateTo(card)" tabindex="0" role="button"
                 [attr.aria-label]="card.title + ': ' + card.value + ' - View details'">
 
                 <div class="summary-icon">
@@ -51,4 +38,42 @@
         }
     </div>
 
-</section>
+    <div class="admin-details">
+        <section class="overview-panel">
+            <div class="panel-heading">
+                <h2>Bookings Overview</h2><span class="period-label">All time</span>
+            </div>
+            @if (summary(); as data) {
+            <div class="booking-total">{{ data.totalBookings | number }} <span>Total Bookings</span></div>
+            <div class="bar-label"><span>Completed</span><strong>{{ data.completedBookings | number }}</strong></div>
+            <div class="booking-bar" role="img"
+                [attr.aria-label]="data.completedBookings + ' completed of ' + data.totalBookings + ' bookings'"><span
+                    [style.width.%]="data.totalBookings ? data.completedBookings / data.totalBookings * 100 : 0"></span>
+            </div>
+            <p class="panel-note">Completed bookings across the platform. Booking history is available in Bookings.</p>
+            }
+        </section>
+        <section class="overview-panel">
+            <div class="panel-heading">
+                <h2>Booking Status Distribution</h2>
+            </div>
+            @if (summary(); as data) { @if (data.totalBookings > 0) {
+            <div class="distribution-layout">
+                <div class="distribution-ring" role="img"
+                    [attr.aria-label]="data.completedBookings + ' completed of ' + data.totalBookings + ' bookings'"
+                    [style.background]="'conic-gradient(#20b486 0% ' + (data.completedBookings / data.totalBookings * 100) + '%, #e7effa 0% 100%)'">
+                    <div><strong>{{ data.totalBookings | number }}</strong><span>Total Bookings</span></div>
+                </div>
+                <div class="distribution-legend">
+                    <p><span class="legend-dot completed-dot"></span>Completed <strong>{{ data.completedBookings |
+                            number }}</strong></p>
+                    <p><span class="legend-dot"></span>Other statuses <strong>{{ data.totalBookings -
+                            data.completedBookings | number }}</strong></p>
+                </div>
+            </div>
+            } @else { <p class="panel-note">No bookings yet.</p> }
+            <p class="panel-note">Detailed status breakdown is not available in the dashboard data.</p>
+            }
+        </section>
+        <!-- <section class="overview-panel activity-panel"><div class="panel-heading"><h2>Recent Activities</h2><i class="bi bi-clock-history"></i></div><div class="unavailable-state"><i class="bi bi-activity"></i><p>Activity feed unavailable</p><span>Recent activity data is not provided by the current dashboard API.</span></div></section>
+ </div></section> -->

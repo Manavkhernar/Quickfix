@@ -29,6 +29,7 @@ interface DashboardCard {
 })
 export class DashboardComponent implements OnInit {
 
+    protected readonly summary = signal<DashboardDto | null>(null);
     protected readonly cards = signal<DashboardCard[]>([]);
     protected readonly fullName = signal<string>('Admin');
 
@@ -57,6 +58,7 @@ export class DashboardComponent implements OnInit {
         this.dashboardService.getDashboard().subscribe({
             next: (response) => {
                 if (response.success) {
+                    this.summary.set(response.data);
                     this.cards.set(this.buildCards(response.data));
                 }
                 else {

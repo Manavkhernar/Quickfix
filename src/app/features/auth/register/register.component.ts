@@ -65,7 +65,7 @@ export class RegisterComponent implements OnInit {
     protected readonly registerForm = this.fb.group({
         fullName: ['', [Validators.required]],
         email: ['', [Validators.required, Validators.email]],
-        phone: ['', [Validators.required]],
+        phone: ['', [Validators.required, Validators.pattern('^[0-9]{10}$')]],
         pincode: [null as number | null, [Validators.required, Validators.pattern('^[1-9][0-9]{5}$')]],
         area: ['', [Validators.required]],
         city: ['', [Validators.required]],
@@ -95,7 +95,6 @@ export class RegisterComponent implements OnInit {
 
     ngOnInit(): void {
         this.applyRoleValidators();
-        this.loadServices();
     }
 
     protected selectRole(roleName: string): void {
@@ -207,7 +206,7 @@ export class RegisterComponent implements OnInit {
             return;
         }
 
-        this.serviceService.getAllServices().subscribe({
+        this.serviceService.getAllServices(true).subscribe({
             next: (response) => {
                 if (response.success && response.data) {
                     const exists = response.data.some(
@@ -221,6 +220,15 @@ export class RegisterComponent implements OnInit {
             },
             error: () => { }
         });
+    }
+
+    protected onPhoneInput(event: Event): void {
+        const input = event.target as HTMLInputElement;
+        const cleaned = (input.value ?? '').replace(/\D/g, '').slice(0, 10);
+        if (input.value !== cleaned) {
+            input.value = cleaned;
+            this.registerForm.controls.phone.setValue(cleaned);
+        }
     }
 
     protected onPincodeInput(event: Event): void {
@@ -324,7 +332,7 @@ export class RegisterComponent implements OnInit {
             }
 
             this.isSubmitting.set(true);
-            this.serviceService.getAllServices().subscribe({
+            this.serviceService.getAllServices(true).subscribe({
                 next: (response) => {
                     if (response.success && response.data) {
                         const exists = response.data.some(
@@ -385,7 +393,7 @@ export class RegisterComponent implements OnInit {
 
         this.isLoadingServices.set(true);
 
-        this.serviceService.getAllServices().subscribe({
+        this.serviceService.getAllServices(true).subscribe({
             next: (response) => {
                 if (response.success) {
                     const services = response.data ?? [];
@@ -410,7 +418,7 @@ export class RegisterComponent implements OnInit {
     private loadServiceAmount(serviceId: number): void {
         this.isLoadingBaseAmount.set(true);
 
-        this.serviceService.getServiceById(serviceId).subscribe({
+        this.serviceService.getServiceById(serviceId, true).subscribe({
             next: (response) => {
                 if (response.success && response.data) {
                     this.basedAmount.set(response.data.basePrice);

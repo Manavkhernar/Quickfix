@@ -33,6 +33,8 @@ export class BookingRequestsComponent implements OnInit {
     protected readonly sortBy = signal('bookingDate');
     protected readonly sortDirection = signal<'asc' | 'desc'>('desc');
     protected readonly selectedBooking = signal<ProviderBookingListDto | null>(null);
+    protected readonly reasonOptions = ["Schedule Conflict","Not Available","Out of Service Area","Technical Issue","Emergency","Required Parts Unavailable","Unable to Fulfill Service","Incorrect Booking Details","Other (Specify)"] as const;
+    protected readonly selectedReason = signal('');
     protected readonly rejectionReason = signal('');
     protected readonly rejectionTouched = signal(false);
     protected readonly rejectProcessing = signal(false);
@@ -137,13 +139,22 @@ export class BookingRequestsComponent implements OnInit {
         }
 
         this.providerBookingService.acceptBooking(booking.bookingId).subscribe({
-            next: (response) => this.handleActionResponse(response.success, response.message),
+            next: (response) => {
+                if (response.success) {
+                    this.toastService.success(response.message);
+                    this.removeBookingLocally(booking.bookingId);
+                    return;
+                }
+
+                this.toastService.error(response.message);
+            },
             error: () => { }
         });
     }
 
     protected rejectBooking(booking: ProviderBookingListDto): void {
         this.selectedBooking.set(booking);
+        this.selectedReason.set('');
         this.rejectionReason.set('');
         this.rejectionTouched.set(false);
         this.rejectProcessing.set(false);
@@ -157,12 +168,21 @@ export class BookingRequestsComponent implements OnInit {
         this.clearRejectModal();
     }
 
+    protected selectRejectionReason(option: string): void {
+        if (this.rejectProcessing() || !this.reasonOptions.some(reason => reason === option)) return;
+        this.selectedReason.set(option);
+        this.rejectionReason.set(option === 'Other (Specify)' ? '' : option);
+        this.rejectionTouched.set(false);
+    }
+
     protected onRejectionReasonInput(event: Event): void {
         this.rejectionReason.set((event.target as HTMLTextAreaElement).value);
     }
 
     protected submitRejectBooking(): void {
+        if (this.rejectProcessing()) return;
         this.rejectionTouched.set(true);
+        if (!this.canSubmitReject()) return;
 
         const booking = this.selectedBooking();
         const reason = this.rejectionReason().trim();
@@ -172,15 +192,16 @@ export class BookingRequestsComponent implements OnInit {
         }
 
         this.rejectProcessing.set(true);
+        const bookingId = booking.bookingId;
 
-        this.providerBookingService.rejectBooking(booking.bookingId, { reason }).pipe(
+        this.providerBookingService.rejectBooking(bookingId, { reason }).pipe(
             finalize(() => this.rejectProcessing.set(false))
         ).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.toastService.success(response.message);
                     this.clearRejectModal();
-                    this.loadBookingRequests();
+                    this.removeBookingLocally(bookingId);
                     return;
                 }
 
@@ -197,6 +218,8 @@ export class BookingRequestsComponent implements OnInit {
             return '';
         }
 
+        if (!this.selectedReason()) return 'Please select a rejection reason.';
+
         if (!reason.trim()) {
             return 'Rejection reason is required.';
         }
@@ -210,21 +233,21 @@ export class BookingRequestsComponent implements OnInit {
 
     protected canSubmitReject(): boolean {
         const reason = this.rejectionReason().trim();
-        return Boolean(reason) && this.rejectionReason().length <= 500 && !this.rejectProcessing();
+        return this.reasonOptions.some(option => option === this.selectedReason()) && Boolean(reason) && this.rejectionReason().length <= 500 && !this.rejectProcessing();
     }
 
     protected rowNumber(index: number): number {
         return ((this.currentPage() - 1) * this.pageSize()) + index + 1;
     }
 
-    private handleActionResponse(success: boolean, message: string): void {
-        if (success) {
-            this.toastService.success(message);
-            this.loadBookingRequests();
-            return;
-        }
+    private removeBookingLocally(bookingId: number): void {
+        this.bookings.update(items => items.filter(x => x.bookingId !== bookingId));
+        this.totalRecords.update(total => Math.max(0, total - 1));
 
-        this.toastService.error(message);
+        if (this.bookings().length === 0 && this.currentPage() > 1) {
+            this.currentPage.update(p => p - 1);
+            this.loadBookingRequests();
+        }
     }
 
     private applyPagedResult(result: PagedResult<ProviderBookingListDto>): void {
@@ -236,6 +259,7 @@ export class BookingRequestsComponent implements OnInit {
 
     private clearRejectModal(): void {
         this.selectedBooking.set(null);
+        this.selectedReason.set('');
         this.rejectionReason.set('');
         this.rejectionTouched.set(false);
         this.rejectProcessing.set(false);

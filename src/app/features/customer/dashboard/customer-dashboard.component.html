@@ -1,26 +1,10 @@
 <section class="dashboard-page">
 
-    <div class="dashboard-header mb-4">
-        <div>
-            <h1><i class="bi bi-speedometer2 me-2"></i>Dashboard</h1>
-            <p class="text-muted mb-0">
-                Welcome back, {{ fullName() }}
-            </p>
-        </div>
+    <div class="dashboard-header mb-4"><div class="welcome-copy"><span class="welcome-eyebrow">Customer Dashboard</span><h1>Welcome back, {{ fullName() }}! <span aria-hidden="true">👋</span></h1><p>Find trusted service providers and manage your bookings easily.</p></div><div class="banner-actions"><a class="banner-action" routerLink="/customer/services">Browse Services <i class="bi bi-arrow-right"></i></a><button type="button" class="banner-refresh" (click)="loadDashboard()" [disabled]="loading()" aria-label="Refresh dashboard"><i class="bi bi-arrow-clockwise"></i></button></div></div>
 
-        <button
-            type="button"
-            class="btn btn-outline-primary refresh-btn"
-            (click)="loadDashboard()"
-            [disabled]="loading()">
-            <i class="bi bi-arrow-clockwise"></i>
-            Refresh
-        </button>
-    </div>
-
-    <div class="row g-4 mb-4">
+    <div class="row g-3 mb-4">
         @for (card of cards(); track card.title) {
-        <div class="col-xl-3 col-md-6 col-12">
+        <div class="col-xl-3 col-sm-6 col-12">
             <div 
                 class="summary-card" 
                 [ngClass]="card.colorClass"
@@ -58,7 +42,7 @@
 
     <div class="recent-panel">
         <div class="recent-header">
-            <h2>Recent Bookings</h2>
+            <h2>Recent Bookings</h2><a routerLink="/customer/my-bookings">View All <i class="bi bi-arrow-right"></i></a>
         </div>
 
         <app-data-table

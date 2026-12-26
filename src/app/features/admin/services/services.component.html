@@ -74,7 +74,7 @@
         <div class="list-toolbar">
 
             <div class="toolbar-right">
-                <select class="form-select status-filter" [value]="isActiveFilter()" (change)="onFilterChange($event)">
+                <select class="form-select status-filter" [value]="isActiveFilter() ?? ''" (change)="onFilterChange($event)">
                     <option value="">All Status</option>
                     <option value="true">Active</option>
                     <option value="false">Inactive</option>

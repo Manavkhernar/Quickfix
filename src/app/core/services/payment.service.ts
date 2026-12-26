@@ -64,6 +64,13 @@ export class PaymentService {
         );
     }
 
+    collectPayment(model: PaymentCreateDto): Observable<ApiResponse<string>> {
+        return this.http.post<ApiResponse<string>>(
+            `${environment.apiUrl}${ApiEndpoints.PAYMENTS.COLLECT}`,
+            model
+        );
+    }
+
     private buildListParams(query: PaymentListQuery): HttpParams {
         let params = new HttpParams()
             .set('PageNumber', query.pageNumber)

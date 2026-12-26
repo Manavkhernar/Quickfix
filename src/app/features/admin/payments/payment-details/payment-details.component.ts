@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { PaymentDetailsDto } from '../../../../core/models/payment.model';
+import { BookingService } from '../../../../core/services/booking.service';
 import { PaymentService } from '../../../../core/services/payment.service';
 import { ToastService } from '../../../../core/services/toast.service';
 
@@ -18,6 +19,7 @@ import { ToastService } from '../../../../core/services/toast.service';
 export class PaymentDetailsComponent implements OnInit {
 
     protected readonly payment = signal<PaymentDetailsDto | null>(null);
+    protected readonly bookingNo = signal('');
     protected readonly loading = signal(false);
 
     private paymentId = 0;
@@ -26,6 +28,7 @@ export class PaymentDetailsComponent implements OnInit {
         private readonly route: ActivatedRoute,
         private readonly router: Router,
         private readonly paymentService: PaymentService,
+        private readonly bookingService: BookingService,
         private readonly toastService: ToastService
     ) { }
 
@@ -43,6 +46,7 @@ export class PaymentDetailsComponent implements OnInit {
 
     protected loadPaymentDetails(): void {
         this.loading.set(true);
+        this.bookingNo.set('');
 
         this.paymentService.getPaymentDetails(this.paymentId).pipe(
             finalize(() => this.loading.set(false))
@@ -50,6 +54,14 @@ export class PaymentDetailsComponent implements OnInit {
             next: (response) => {
                 if (response.success) {
                     this.payment.set(response.data);
+                    this.bookingService.getBookingDetails(response.data.bookingId).subscribe({
+                        next: bookingResponse => {
+                            if (bookingResponse.success && this.payment()?.bookingId === response.data.bookingId) {
+                                this.bookingNo.set(bookingResponse.data?.bookingNo ?? '');
+                            }
+                        },
+                        error: () => { }
+                    });
                     return;
                 }
 

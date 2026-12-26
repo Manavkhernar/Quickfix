@@ -116,8 +116,8 @@
     </div>
 
     @if(selectedBooking(); as booking){
-    <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
-        <div class="modal-dialog modal-dialog-centered">
+    <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-label="Reject Booking">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 class="modal-title">
@@ -127,13 +127,10 @@
                 </div>
 
                 <div class="modal-body">
-                    <div class="reject-icon">
-                        <i class="bi bi-exclamation-triangle"></i>
+                    <div class="alert alert-danger d-flex align-items-center gap-3 small" role="note">
+                        <i class="bi bi-exclamation-triangle-fill fs-4" aria-hidden="true"></i>
+                        <div><strong>This action will reject the booking</strong><div>Please select a reason or enter your own reason.</div></div>
                     </div>
-
-                    <p class="warning-text">
-                        Please provide a clear reason before rejecting this booking.
-                    </p>
 
                     <div class="booking-summary">
                         <div>
@@ -150,28 +147,24 @@
                         </div>
                     </div>
 
-                    <label class="form-label" for="rejectionReason">
-                        Rejection Reason <span class="text-danger">*</span>
-                    </label>
-                    <textarea
-                        id="rejectionReason"
-                        class="form-control"
-                        rows="4"
-                        maxlength="500"
-                        placeholder="Enter rejection reason"
-                        [value]="rejectionReason()"
-                        (input)="onRejectionReasonInput($event)"
-                        (blur)="rejectionTouched.set(true)"
-                        [disabled]="rejectProcessing()"></textarea>
+                    <fieldset class="border-0 p-0 m-0" [disabled]="rejectProcessing()" aria-describedby="rejection-error">
+                        <legend class="form-label small fw-semibold">Select a Reason <span class="text-danger">*</span></legend>
+                        <div class="reason-options">
+                            @for (option of reasonOptions; track option) {
+                            <label class="reason-option" [class.selected]="selectedReason() === option">
+                                <input type="radio" name="rejectionOption" class="form-check-input m-0" [value]="option" [checked]="selectedReason() === option" (change)="selectRejectionReason(option)" required>
+                                <span>{{ option }}</span>
+                            </label>
+                            }
+                        </div>
+                        @if (selectedReason() === 'Other (Specify)') {
+                        <label class="form-label small fw-semibold mt-3" for="rejectionReason">Rejection Reason <span class="text-danger">*</span></label>
+                        <textarea id="rejectionReason" class="form-control" rows="3" maxlength="500" required placeholder="Enter rejection reason" [value]="rejectionReason()" (input)="onRejectionReasonInput($event)" (blur)="rejectionTouched.set(true)" [attr.aria-invalid]="!!rejectionReasonError()" aria-describedby="rejection-error"></textarea>
+                        <div class="text-end text-muted small mt-1">{{ rejectionReason().length }}/500</div>
+                        }
+                        <div id="rejection-error" class="text-danger small mt-1" aria-live="polite">{{ rejectionReasonError() }}</div>
+                    </fieldset>
 
-                    <div class="reason-footer">
-                        <div class="validation-message">
-                            {{ rejectionReasonError() }}
-                        </div>
-                        <div class="character-count">
-                            {{ rejectionReason().length }}/500
-                        </div>
-                    </div>
                 </div>
 
                 <div class="modal-footer">

@@ -18,6 +18,14 @@ import { ToastService } from '../../../../core/services/toast.service';
 export class BookingDetailsComponent implements OnInit {
 
     protected readonly booking = signal<BookingDetailsDto | null>(null);
+    protected readonly tabs = [
+        { id: 'booking', label: 'Booking Details', icon: 'bi-calendar2-check' },
+        { id: 'customer', label: 'Customer', icon: 'bi-person' },
+        { id: 'provider', label: 'Provider', icon: 'bi-people' },
+        { id: 'location', label: 'Location', icon: 'bi-geo-alt' },
+        { id: 'notes', label: 'Notes', icon: 'bi-journal-text' }
+    ] as const;
+    protected readonly activeTab = signal<string>('booking');
     protected readonly loading = signal(false);
 
     private bookingId = 0;
@@ -57,6 +65,21 @@ export class BookingDetailsComponent implements OnInit {
             },
             error: () => { }
         });
+    }
+
+    protected onTabKeydown(event: KeyboardEvent, index: number): void {
+        let next: number;
+        switch (event.key) {
+            case 'ArrowRight': next = (index + 1) % this.tabs.length; break;
+            case 'ArrowLeft': next = (index + this.tabs.length - 1) % this.tabs.length; break;
+            case 'Home': next = 0; break;
+            case 'End': next = this.tabs.length - 1; break;
+            default: return;
+        }
+        event.preventDefault();
+        this.activeTab.set(this.tabs[next].id);
+        const buttons = (event.currentTarget as HTMLElement).parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+        buttons?.[next]?.focus();
     }
 
     protected backToBookings(): void {
